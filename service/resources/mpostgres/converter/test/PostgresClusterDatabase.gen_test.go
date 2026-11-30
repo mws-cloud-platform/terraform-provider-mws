@@ -21,7 +21,7 @@ func TestPostgresClusterDatabaseResponseConverters(t *testing.T) {
 	t.Parallel()
 	apiModelRequest := model.PostgresClusterDatabaseRequest{
 		Spec: model.PostgresClusterDatabaseSpecRequest{
-			Owner: mpostgres.NewMustPostgresClusterUserRef("projectID", "y", "9vBs7"),
+			Owner: mpostgres.NewMustPostgresClusterUserRef("projectID", "x", "q"),
 		},
 	}
 

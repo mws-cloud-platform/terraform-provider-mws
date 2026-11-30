@@ -72,6 +72,17 @@ func KafkaClusterAPIResponseToTFModel(ctx context.Context, am *model.KafkaCluste
 		t.Active = types.BoolNull()
 	}
 
+	if am.Spec.TopicsManagementPolicy != nil {
+		topicsManagementPolicyTmp, d := TopicsManagementPolicyAPIToTFModel(ctx, am.Spec.TopicsManagementPolicy)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.TopicsManagementPolicy = topicsManagementPolicyTmp
+	} else {
+		t.TopicsManagementPolicy = types.StringNull()
+	}
+
 	t.Version = types.StringValue(am.Spec.Version)
 
 	if am.Spec.Region != nil {

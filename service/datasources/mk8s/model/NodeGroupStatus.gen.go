@@ -13,23 +13,25 @@ import (
 
 type NodeGroupStatus struct {
 	tfcommon.ResourceStatus
-	Network          types.Object `tfsdk:"network"`
-	VmType           types.Object `tfsdk:"vm_type"`
-	Cpu              types.String `tfsdk:"cpu"`
-	Memory           types.String `tfsdk:"memory"`
-	ImageStorageSize types.String `tfsdk:"image_storage_size"`
-	ImageStorageIops types.Int64  `tfsdk:"image_storage_iops"`
-	MaxPods          types.Int64  `tfsdk:"max_pods"`
-	LocalDisks       types.List   `tfsdk:"local_disks"`
-	DataCache        types.Bool   `tfsdk:"data_cache"`
-	Scale            types.Object `tfsdk:"scale"`
-	NodesReady       types.Int64  `tfsdk:"nodes_ready"`
-	Labels           types.List   `tfsdk:"labels"`
-	Taints           types.List   `tfsdk:"taints"`
-	RolloutStrategy  types.Object `tfsdk:"rollout_strategy"`
-	VersionControl   types.Object `tfsdk:"version_control"`
-	ServiceAccount   types.Object `tfsdk:"service_account"`
-	NodeGroupStatus  types.Object `tfsdk:"node_group_status"`
+	Network          types.Object    `tfsdk:"network"`
+	VmType           types.Object    `tfsdk:"vm_type"`
+	Cpu              types.String    `tfsdk:"cpu"`
+	Memory           types.String    `tfsdk:"memory"`
+	ImageStorageSize types.String    `tfsdk:"image_storage_size"`
+	ImageStorageIops types.Int64     `tfsdk:"image_storage_iops"`
+	MaxPods          types.Int64     `tfsdk:"max_pods"`
+	LocalDisks       types.List      `tfsdk:"local_disks"`
+	DataCache        types.Bool      `tfsdk:"data_cache"`
+	Scale            types.Object    `tfsdk:"scale"`
+	NodesReady       types.Int64     `tfsdk:"nodes_ready"`
+	Labels           types.List      `tfsdk:"labels"`
+	Taints           types.List      `tfsdk:"taints"`
+	RolloutStrategy  types.Object    `tfsdk:"rollout_strategy"`
+	VersionControl   types.Object    `tfsdk:"version_control"`
+	ServiceAccount   types.Object    `tfsdk:"service_account"`
+	NodeGroupStatus  types.Object    `tfsdk:"node_group_status"`
+	Health           NodeGroupHealth `tfsdk:"health"`
+	Conditions       types.List      `tfsdk:"conditions"`
 }
 
 func (s *NodeGroupStatus) GetSchema() schema.Schema {
@@ -128,6 +130,24 @@ func (s *NodeGroupStatus) GetSchema() schema.Schema {
 				Attributes: new(NodeGroupStatusNodeGroupStatus).GetSchema().Attributes,
 				Computed:   true,
 			},
+			"health": schema.StringAttribute{
+				MarkdownDescription: `Здоровье группы узлов`,
+				Validators: []validator.String{
+					stringvalidator.OneOf(
+						"ALIVE",
+						"DEGRADED",
+						"UNKNOWN",
+					),
+				},
+				Computed: true,
+			},
+			"conditions": schema.ListNestedAttribute{
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: new(NodeGroupCondition).GetSchema().Attributes,
+				},
+				MarkdownDescription: `Детали текущего состояния группы узлов (статус и здоровье)`,
+				Computed:            true,
+			},
 		},
 	}
 }
@@ -142,7 +162,7 @@ func (s *NodeGroupStatusNodeGroupStatus) GetSchema() schema.Schema {
 		MarkdownDescription: `Представление поля NodeGroupStatus анонимного типа структуры NodeGroupStatus`,
 		Attributes: map[string]schema.Attribute{
 			"state": schema.StringAttribute{
-				MarkdownDescription: `Текущий статус группы узлов`,
+				MarkdownDescription: `Текущий статус группы узлов. Отображает текущие операции, производимые над группой узлов`,
 				Validators: []validator.String{
 					stringvalidator.OneOf(
 						"INIT",
@@ -154,6 +174,8 @@ func (s *NodeGroupStatusNodeGroupStatus) GetSchema() schema.Schema {
 						"DEGRADED",
 						"DELETING",
 						"UNKNOWN",
+						"UPDATING",
+						"SCALING",
 					),
 				},
 				Computed: true,

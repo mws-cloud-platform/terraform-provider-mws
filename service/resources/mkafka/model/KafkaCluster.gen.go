@@ -3,9 +3,11 @@
 package model
 
 import (
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	localboolplanmodifier "go.mws.cloud/terraform-provider-mws/internal/planmodifier/boolplanmodifier"
@@ -14,18 +16,19 @@ import (
 )
 
 type KafkaCluster struct {
-	Kind              types.String `tfsdk:"kind"`
-	Metadata          types.Object `tfsdk:"metadata"`
-	Status            types.Object `tfsdk:"status"`
-	Active            types.Bool   `tfsdk:"active"`
-	Version           types.String `tfsdk:"version"`
-	Region            types.String `tfsdk:"region"`
-	Endpoints         types.List   `tfsdk:"endpoints"`
-	Instances         types.Object `tfsdk:"instances"`
-	ProductConfig     types.String `tfsdk:"product_config"`
-	MaintenanceWindow types.Object `tfsdk:"maintenance_window"`
-	SchemaRegistry    types.Object `tfsdk:"schema_registry"`
-	Balancer          types.Object `tfsdk:"balancer"`
+	Kind                   types.String           `tfsdk:"kind"`
+	Metadata               types.Object           `tfsdk:"metadata"`
+	Status                 types.Object           `tfsdk:"status"`
+	Active                 types.Bool             `tfsdk:"active"`
+	TopicsManagementPolicy TopicsManagementPolicy `tfsdk:"topics_management_policy"`
+	Version                types.String           `tfsdk:"version"`
+	Region                 types.String           `tfsdk:"region"`
+	Endpoints              types.List             `tfsdk:"endpoints"`
+	Instances              types.Object           `tfsdk:"instances"`
+	ProductConfig          types.String           `tfsdk:"product_config"`
+	MaintenanceWindow      types.Object           `tfsdk:"maintenance_window"`
+	SchemaRegistry         types.Object           `tfsdk:"schema_registry"`
+	Balancer               types.Object           `tfsdk:"balancer"`
 }
 
 func (s *KafkaCluster) GetSchema() schema.Schema {
@@ -58,6 +61,19 @@ func (s *KafkaCluster) GetSchema() schema.Schema {
 				Optional:            true,
 				PlanModifiers: []planmodifier.Bool{
 					localboolplanmodifier.RequiresReplaceIfRemoved(),
+				},
+			},
+			"topics_management_policy": schema.StringAttribute{
+				MarkdownDescription: `Политика управления топиками кластера: "MANAGED_ONLY" — управляются только топики, созданные в консоли или через MWS API/CLI; "MIXED" — пользователи с ролью "CLUSTER_ADMIN" могут создавать и управлять неуправляемыми топиками через kafka admin api`,
+				Validators: []validator.String{
+					stringvalidator.OneOf(
+						"MANAGED_ONLY",
+						"MIXED",
+					),
+				},
+				Optional: true,
+				PlanModifiers: []planmodifier.String{
+					localstringplanmodifier.RequiresReplaceIfRemoved(),
 				},
 			},
 			"version": schema.StringAttribute{

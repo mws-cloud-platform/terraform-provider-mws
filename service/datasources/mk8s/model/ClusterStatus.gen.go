@@ -13,12 +13,14 @@ import (
 
 type ClusterStatus struct {
 	tfcommon.ResourceStatus
-	ClusterCaCertificate types.String `tfsdk:"cluster_ca_certificate"`
-	Network              types.Object `tfsdk:"network"`
-	VersionControl       types.Object `tfsdk:"version_control"`
-	ClusterStatus        types.Object `tfsdk:"cluster_status"`
-	Plugins              types.Object `tfsdk:"plugins"`
-	SecurityPosture      types.Object `tfsdk:"security_posture"`
+	ClusterCaCertificate types.String  `tfsdk:"cluster_ca_certificate"`
+	Network              types.Object  `tfsdk:"network"`
+	VersionControl       types.Object  `tfsdk:"version_control"`
+	ClusterStatus        types.Object  `tfsdk:"cluster_status"`
+	Health               ClusterHealth `tfsdk:"health"`
+	Conditions           types.List    `tfsdk:"conditions"`
+	Plugins              types.Object  `tfsdk:"plugins"`
+	SecurityPosture      types.Object  `tfsdk:"security_posture"`
 }
 
 func (s *ClusterStatus) GetSchema() schema.Schema {
@@ -46,6 +48,24 @@ func (s *ClusterStatus) GetSchema() schema.Schema {
 				Attributes: new(ClusterStatusClusterStatus).GetSchema().Attributes,
 				Computed:   true,
 			},
+			"health": schema.StringAttribute{
+				MarkdownDescription: `Здоровье кластера`,
+				Validators: []validator.String{
+					stringvalidator.OneOf(
+						"ALIVE",
+						"DEGRADED",
+						"UNKNOWN",
+					),
+				},
+				Computed: true,
+			},
+			"conditions": schema.ListNestedAttribute{
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: new(ClusterCondition).GetSchema().Attributes,
+				},
+				MarkdownDescription: `Детали текущего состояния кластера (статус и здоровье)`,
+				Computed:            true,
+			},
 			"plugins": schema.SingleNestedAttribute{
 				Attributes: new(PluginsStatus).GetSchema().Attributes,
 				Computed:   true,
@@ -69,7 +89,7 @@ func (s *ClusterStatusClusterStatus) GetSchema() schema.Schema {
 		MarkdownDescription: `Представление поля ClusterStatus анонимного типа структуры ClusterStatus`,
 		Attributes: map[string]schema.Attribute{
 			"state": schema.StringAttribute{
-				MarkdownDescription: `Текущий статус кластера`,
+				MarkdownDescription: `Текущий статус кластера. Отображает текущие операции, производимые над кластером`,
 				Validators: []validator.String{
 					stringvalidator.OneOf(
 						"INIT",
@@ -79,6 +99,8 @@ func (s *ClusterStatusClusterStatus) GetSchema() schema.Schema {
 						"DEGRADED",
 						"DELETING",
 						"UNKNOWN",
+						"POWERED_OFF",
+						"UPDATING",
 					),
 				},
 				Computed: true,

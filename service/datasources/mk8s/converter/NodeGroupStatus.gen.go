@@ -287,6 +287,44 @@ func NodeGroupStatusAPIResponseToTFModel(ctx context.Context, am *model.NodeGrou
 		t.NodeGroupStatus = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.NodeGroupStatusNodeGroupStatus).GetSchema().Attributes))
 	}
 
+	if am.Health != nil {
+		healthTmp, d := NodeGroupHealthAPIToTFModel(ctx, am.Health)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.Health = healthTmp
+	} else {
+		t.Health = types.StringNull()
+	}
+
+	if am.Conditions != nil {
+		conditions := make([]tfmodel.NodeGroupCondition, 0, len(am.Conditions))
+
+		for _, entity := range am.Conditions {
+			tmp, d := NodeGroupConditionAPIResponseToTFModel(ctx, &entity)
+			diags = append(diags, d...)
+			if diags.HasError() {
+				return nil, diags
+			}
+			conditions = append(conditions, *tmp)
+		}
+
+		conditionsList, d := types.ListValueFrom(ctx, types.ObjectType{
+			AttrTypes: tfconv.GetAttributesTypes(new(tfmodel.NodeGroupCondition).GetSchema().Attributes),
+		}, conditions)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		t.Conditions = conditionsList
+	} else {
+		t.Conditions = types.ListNull(types.ObjectType{
+			AttrTypes: tfconv.GetAttributesTypes(new(tfmodel.NodeGroupCondition).GetSchema().Attributes),
+		})
+	}
+
 	return &t, diags
 }
 

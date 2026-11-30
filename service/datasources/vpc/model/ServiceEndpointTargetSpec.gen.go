@@ -4,14 +4,22 @@ package model
 
 import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 type ServiceEndpointTargetSpec struct {
+	ObjectStorage types.Object `tfsdk:"object_storage"`
 }
 
 func (s *ServiceEndpointTargetSpec) GetSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: ``,
-		Attributes:          map[string]schema.Attribute{},
+		Attributes: map[string]schema.Attribute{
+			"object_storage": schema.SingleNestedAttribute{
+				Attributes:          new(CloudEndpointCommonSpec).GetSchema().Attributes,
+				MarkdownDescription: `Спецификация доступа к объектному хранилищу`,
+				Computed:            true,
+			},
+		},
 	}
 }

@@ -58,7 +58,7 @@ func (m *PostgresBackupsListDataSource) Schema(ctx context.Context, req datasour
 		MarkdownDescription: `Строка фильтра.
 Для фильтрации используется ограниченная реализация AIP-160 (https://google.aip.dev/160).
 Она включает в себя операции =, !=, OR, AND и (), фильтрацию свойств вложенных объектов и wildcard-поиск подстрок.
-Доступные ключи: metadata.id.backup, metadata.displayName, status.backupTrigger.name, status.startTime, status.finishTime, status.uncompressedSize, status.compressedSize, status.ready.state.`,
+Доступные ключи: metadata.id.backup, metadata.displayName, status.startTime, status.finishTime, status.uncompressedSize, status.compressedSize, status.ready.state.`,
 		Optional: true,
 	}
 	resp.Schema.Attributes["order_by"] = schema.StringAttribute{
@@ -66,7 +66,7 @@ func (m *PostgresBackupsListDataSource) Schema(ctx context.Context, req datasour
 Для сортировки используется реализация AIP-132 (https://google.aip.dev/132#ordering).
 Указывается перечислением полей с направлением сортировки (asc, desc) через запятую.
 По умолчанию используется сортировка по возрастанию (asc).
-Доступные ключи: metadata.id.backup, metadata.displayName, status.backupTrigger.name, status.startTime, status.finishTime, status.uncompressedSize, status.compressedSize, status.ready.state.`,
+Доступные ключи: metadata.id.backup, metadata.displayName, status.startTime, status.finishTime, status.uncompressedSize, status.compressedSize, status.ready.state.`,
 		Optional: true,
 	}
 	resp.Schema.Attributes["timeouts"] = timeouts.Attributes(ctx)

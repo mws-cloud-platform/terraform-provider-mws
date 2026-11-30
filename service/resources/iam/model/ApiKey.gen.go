@@ -23,9 +23,8 @@ type ApiKey struct {
 
 func (s *ApiKey) GetSchema() schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: `API-ключ — это уникальная строка длиной 128 символов, предназначенная для
-упрощенной аутентификации сервисных аккаунтов в тех облачных сервисах, которые
-не поддерживают авторизованные ключи
+		MarkdownDescription: `API-ключ — это уникальная строка, которая используется для аутентификации сервисного аккаунта
+без получения IAM-токена в сервисах, поддерживающих такой способ аутентификации.
 `,
 		Attributes: map[string]schema.Attribute{
 			"kind": schema.StringAttribute{

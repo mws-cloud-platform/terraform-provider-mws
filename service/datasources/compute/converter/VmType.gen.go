@@ -138,6 +138,24 @@ func VmTypeAPIOptionalResponseToTFModel(ctx context.Context, am *model.VmTypeOpt
 		t.LocalDisks = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.VmTypeLocalDisksSpec).GetSchema().Attributes))
 	}
 
+	if val, ok := am.Spec.Network.Get(); ok {
+		networkTmp, d := VmTypeNetworkSpecAPIOptionalResponseToTFModel(ctx, &val)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		networkTfObject, d := types.ObjectValueFrom(ctx,
+			tfconv.GetAttributesTypes(new(tfmodel.VmTypeNetworkSpec).GetSchema().Attributes),
+			*networkTmp)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.Network = networkTfObject
+	} else {
+		t.Network = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.VmTypeNetworkSpec).GetSchema().Attributes))
+	}
+
 	return &t, diags
 }
 

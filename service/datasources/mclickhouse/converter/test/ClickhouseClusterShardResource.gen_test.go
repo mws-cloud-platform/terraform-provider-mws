@@ -17,7 +17,7 @@ import (
 func TestClickhouseClusterShardResourceAPIResponseToTFModel(t *testing.T) {
 	t.Parallel()
 	apiModel := model.ClickhouseClusterShardResourceResponse{
-		Id:     mclickhouse.NewMustClickhouseClusterShardID("projectID", "b", "x"),
+		Id:     mclickhouse.NewMustClickhouseClusterShardID("projectID", "m", "kd5veic"),
 		Weight: 0,
 		Resources: model.ClickhouseInstanceHWResourcesResponse{
 			VmType: mclickhouse.NewMustClickhouseVmTypeRef("vmTypeID"),

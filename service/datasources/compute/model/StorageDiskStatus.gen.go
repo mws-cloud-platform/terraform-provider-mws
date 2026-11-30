@@ -3,7 +3,9 @@
 package model
 
 import (
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	tfcommon "go.mws.cloud/terraform-provider-mws/service/datasources/common/model"
@@ -17,6 +19,7 @@ type StorageDiskStatus struct {
 	Ready      types.Object `tfsdk:"ready"`
 	Iops       Iops         `tfsdk:"iops"`
 	Size       types.String `tfsdk:"size"`
+	Encryption types.Object `tfsdk:"encryption"`
 }
 
 func (s *StorageDiskStatus) GetSchema() schema.Schema {
@@ -54,6 +57,52 @@ func (s *StorageDiskStatus) GetSchema() schema.Schema {
 Допустимые значения — положительные целые числа и дробные числа с ненулевой целой частью.
 Значение базовой единицы измерения (в байтах) должно оставаться целым.
 Регистр и лишние пробелы перед строкой, после строки и между ее частями игнорируются`,
+				Computed: true,
+			},
+			"encryption": schema.SingleNestedAttribute{
+				Attributes:          new(StorageDiskStatusEncryption).GetSchema().Attributes,
+				MarkdownDescription: `Способ шифрования диска`,
+				Computed:            true,
+			},
+		},
+	}
+}
+
+type StorageDiskStatusEncryption struct {
+	CryptoKeyId              types.String `tfsdk:"crypto_key_id"`
+	Version                  types.Int64  `tfsdk:"version"`
+	KeyActivity              types.String `tfsdk:"key_activity"`
+	ScheduledDestructionTime types.String `tfsdk:"scheduled_destruction_time"`
+}
+
+func (s *StorageDiskStatusEncryption) GetSchema() schema.Schema {
+	return schema.Schema{
+		MarkdownDescription: `Представление поля Encryption анонимного типа структуры StorageDiskStatus`,
+		Attributes: map[string]schema.Attribute{
+			"crypto_key_id": schema.StringAttribute{
+				MarkdownDescription: `Идентификатор пользовательского ключа`,
+				Computed:            true,
+			},
+			"version": schema.Int64Attribute{
+				MarkdownDescription: `Версия пользовательского ключа`,
+				Computed:            true,
+			},
+			"key_activity": schema.StringAttribute{
+				MarkdownDescription: `Состояние ключа`,
+				Validators: []validator.String{
+					stringvalidator.OneOf(
+						"DISABLED",
+						"SCHEDULED_FOR_DESTRUCTION",
+						"DESTROYED",
+						"ACTIVE",
+					),
+				},
+				Computed: true,
+			},
+			"scheduled_destruction_time": schema.StringAttribute{
+				MarkdownDescription: `Время запланированного уничтожения пользовательского ключа
+
+Дата в формате RFC3339. Пример: 2006-01-02T15:04:05Z07:00`,
 				Computed: true,
 			},
 		},

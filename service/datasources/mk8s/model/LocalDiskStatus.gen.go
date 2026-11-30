@@ -15,7 +15,7 @@ type LocalDiskStatus struct {
 
 func (s *LocalDiskStatus) GetSchema() schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: `Статус локального диска. Все поля read-only.`,
+		MarkdownDescription: `Статус локального диска. Все поля read-only`,
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				MarkdownDescription: `Уникальное имя диска в рамках виртуальной машины`,

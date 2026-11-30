@@ -20,7 +20,8 @@ func TestKafkaUserStatusAPIResponseToTFModel(t *testing.T) {
 			Ready: commonmodel.ResourceStatusReadyResponse{
 				State: "",
 			},
-		}}
+		},
+	}
 	_, diags := conv.KafkaUserStatusAPIResponseToTFModel(context.Background(), &apiModel)
 	require.False(t, diags.HasError())
 }

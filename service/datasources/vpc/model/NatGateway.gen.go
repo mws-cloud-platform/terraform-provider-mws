@@ -12,6 +12,7 @@ import (
 type NatGateway struct {
 	Kind     types.String `tfsdk:"kind"`
 	Metadata types.Object `tfsdk:"metadata"`
+	Spec     types.Object `tfsdk:"spec"`
 	Status   types.Object `tfsdk:"status"`
 }
 
@@ -25,6 +26,11 @@ func (s *NatGateway) GetSchema() schema.Schema {
 			"metadata": schema.SingleNestedAttribute{
 				Attributes:          new(tfcommon.CommonTypedResourceMetadata).GetSchema().Attributes,
 				MarkdownDescription: `Метаданные NAT-шлюза`,
+				Computed:            true,
+			},
+			"spec": schema.SingleNestedAttribute{
+				Attributes:          new(NatGatewaySpec).GetSchema().Attributes,
+				MarkdownDescription: `Спецификация NAT-шлюза`,
 				Computed:            true,
 			},
 			"status": schema.SingleNestedAttribute{

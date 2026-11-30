@@ -17,7 +17,7 @@ import (
 func TestClickhouseClusterInstanceResourceAPIResponseToTFModel(t *testing.T) {
 	t.Parallel()
 	apiModel := model.ClickhouseClusterInstanceResourceResponse{
-		Id:   mclickhouse.NewMustClickhouseClusterShardInstanceID("projectID", "c", "b", "tht1xig"),
+		Id:   mclickhouse.NewMustClickhouseClusterShardInstanceID("projectID", "z4mi2ohymooy", "sw3g3g4qzzb6", "n"),
 		Zone: rm.NewMustZoneRef("zoneID"),
 	}
 	_, diags := conv.ClickhouseClusterInstanceResourceAPIResponseToTFModel(context.Background(), &apiModel)

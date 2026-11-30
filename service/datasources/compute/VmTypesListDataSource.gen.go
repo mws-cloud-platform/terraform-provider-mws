@@ -13,8 +13,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 
 	"go.mws.cloud/go-sdk/mws/page"
+	ctxvalues "go.mws.cloud/go-sdk/pkg/context/values"
 	"go.mws.cloud/go-sdk/service/compute/client"
 	resourcesdk "go.mws.cloud/go-sdk/service/compute/sdk"
+	"go.mws.cloud/terraform-provider-mws/internal/cmp"
 	tfconv "go.mws.cloud/terraform-provider-mws/internal/conv"
 	"go.mws.cloud/terraform-provider-mws/internal/diag"
 	provider "go.mws.cloud/terraform-provider-mws/internal/provider/public"
@@ -47,7 +49,7 @@ func (m *VmTypesListDataSource) Schema(ctx context.Context, req datasource.Schem
 		MarkdownDescription: `Строка фильтра.
 Для фильтрации используется ограниченная реализация AIP-160 (https://google.aip.dev/160).
 Она включает в себя операции =, !=, OR, AND и (), фильтрацию свойств вложенных объектов и wildcard-поиск подстрок.
-Доступные ключи: metadata.id.name, status.zones.name, status.zones.region.`,
+Доступные ключи: metadata.id.name.`,
 		Optional: true,
 	}
 	resp.Schema.Attributes["order_by"] = schema.StringAttribute{
@@ -57,6 +59,15 @@ func (m *VmTypesListDataSource) Schema(ctx context.Context, req datasource.Schem
 По умолчанию используется сортировка по возрастанию (asc).
 Доступные ключи: metadata.id.name.`,
 		Optional: true,
+	}
+	resp.Schema.Attributes["project"] = schema.StringAttribute{
+		MarkdownDescription: `Если задано имя проекта, то в ответе будут возвращены все типы ВМ, доступные в рамках данного проекта, включая скрытые из общего каталога.
+Если у пользователя нет доступа к проекту, будет возвращена ошибка "403".
+Если имя проекта не задано, то будет возвращен список типов ВМ, доступных в общем каталоге.
+Задать для типа ВМ доступность в рамках проекта можно при помощи параметра "spec.availability.allowedProjects".
+`,
+		Optional: true,
+		Computed: true,
 	}
 	resp.Schema.Attributes["timeouts"] = timeouts.Attributes(ctx)
 }
@@ -95,6 +106,10 @@ func (m *VmTypesListDataSource) Read(ctx context.Context, req datasource.ReadReq
 		return
 	}
 
+	projectParam := cmp.Or(config.ProjectParam, m.config.Project)
+	config.ProjectParam = projectParam
+	ctx = ctxvalues.With(ctx, "project", projectParam.String())
+
 	readTimeout, diags := config.Timeouts.Read(ctx, 300*time.Second)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -108,6 +123,7 @@ func (m *VmTypesListDataSource) Read(ctx context.Context, req datasource.ReadReq
 	pager := page.NewPager(client.ListVmTypesRequest{
 		Filter:  config.FilterParam.ValueStringPointer(),
 		OrderBy: config.OrderByParam.ValueStringPointer(),
+		Project: config.ProjectParam.ValueStringPointer(),
 	}, m.sdk.ListVmTypes)
 
 	var items []*tfmodel.VmType

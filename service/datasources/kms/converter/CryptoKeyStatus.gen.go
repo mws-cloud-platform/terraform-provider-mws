@@ -74,6 +74,57 @@ func CryptoKeyStatusAPIResponseToTFModel(ctx context.Context, am *model.CryptoKe
 		t.Destruction = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.CryptoKeyStatusDestruction).GetSchema().Attributes))
 	}
 
+	if am.Algorithm != nil {
+		algorithmTmp, d := CryptoKeyStatusAlgorithmAPIResponseToTFModel(ctx, am.Algorithm)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		algorithmTfObject, d := types.ObjectValueFrom(ctx,
+			tfconv.GetAttributesTypes(new(tfmodel.CryptoKeyStatusAlgorithm).GetSchema().Attributes),
+			*algorithmTmp)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.Algorithm = algorithmTfObject
+	} else {
+		t.Algorithm = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.CryptoKeyStatusAlgorithm).GetSchema().Attributes))
+	}
+
+	return &t, diags
+}
+
+func CryptoKeyStatusAlgorithmAPIResponseToTFModel(ctx context.Context, am *model.CryptoKeyStatusAlgorithmResponse) (*tfmodel.CryptoKeyStatusAlgorithm, tfdiag.Diagnostics) {
+	if am == nil {
+		return nil, nil
+	}
+
+	var diags tfdiag.Diagnostics
+	var t tfmodel.CryptoKeyStatusAlgorithm
+
+	if am.Type != nil {
+		typeTmp, d := CryptoKeyAlgorithmTypeAPIToTFModel(ctx, am.Type)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.Type = typeTmp
+	} else {
+		t.Type = types.StringNull()
+	}
+
+	if am.Purpose != nil {
+		purposeTmp, d := CryptoKeyAlgorithmPurposeAPIToTFModel(ctx, am.Purpose)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.Purpose = purposeTmp
+	} else {
+		t.Purpose = types.StringNull()
+	}
+
 	return &t, diags
 }
 

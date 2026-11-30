@@ -361,6 +361,8 @@ Read-Only:
 
 - `cluster_ca_certificate` (String) Корневой сертификат кластера
 - `cluster_status` (Attributes) (see [below for nested schema](#nestedatt--status--cluster_status))
+- `conditions` (Attributes List) Детали текущего состояния кластера (статус и здоровье) (see [below for nested schema](#nestedatt--status--conditions))
+- `health` (String) Здоровье кластера
 - `network` (Attributes) (see [below for nested schema](#nestedatt--status--network))
 - `plugins` (Attributes) (see [below for nested schema](#nestedatt--status--plugins))
 - `ready` (Attributes) Информация о статусе реконсиляции (see [below for nested schema](#nestedatt--status--ready))
@@ -373,7 +375,16 @@ Read-Only:
 Read-Only:
 
 - `message` (String)
-- `state` (String) Текущий статус кластера
+- `state` (String) Текущий статус кластера. Отображает текущие операции, производимые над кластером
+
+
+<a id="nestedatt--status--conditions"></a>
+### Nested Schema for `status.conditions`
+
+Read-Only:
+
+- `message` (String) Расширенная информация для кода текущего состояния кластера
+- `reason` (String) Код текущего состояния кластера
 
 
 <a id="nestedatt--status--network"></a>

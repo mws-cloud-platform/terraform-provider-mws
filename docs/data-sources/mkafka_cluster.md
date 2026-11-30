@@ -49,6 +49,7 @@ data "mws_mkafka_cluster" "mkafka_kafka" {
 - `region` (String) Регион, которому принадлежит кластер
 - `schema_registry` (Attributes) Настройка Schema Registry для кластера (see [below for nested schema](#nestedatt--schema_registry))
 - `status` (Attributes) (see [below for nested schema](#nestedatt--status))
+- `topics_management_policy` (String) Политика управления топиками кластера: "MANAGED_ONLY" — управляются только топики, созданные в консоли или через MWS API/CLI; "MIXED" — пользователи с ролью "CLUSTER_ADMIN" могут создавать и управлять неуправляемыми топиками через kafka admin api
 - `version` (String) Версия продукта
 
 <a id="nestedatt--timeouts"></a>

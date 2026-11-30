@@ -53,16 +53,14 @@ func (m *ConsumerGroupsListDataSource) Schema(ctx context.Context, req datasourc
 	resp.Schema.Attributes["filter"] = schema.StringAttribute{
 		MarkdownDescription: `Строка фильтра.
 Для фильтрации используется ограниченная реализация AIP-160 (https://google.aip.dev/160).
-Она включает в себя операции =, !=, OR, AND и (), фильтрацию свойств вложенных объектов и wildcard-поиск подстрок.
-Доступные ключи: name.`,
+Она включает в себя операции =, !=, OR, AND и (), фильтрацию свойств вложенных объектов и wildcard-поиск подстрок`,
 		Optional: true,
 	}
 	resp.Schema.Attributes["order_by"] = schema.StringAttribute{
 		MarkdownDescription: `Строка сортировки.
 Для сортировки используется реализация AIP-132 (https://google.aip.dev/132#ordering).
 Указывается перечислением полей с направлением сортировки (asc, desc) через запятую.
-По умолчанию используется сортировка по возрастанию (asc).
-Доступные ключи: name.`,
+По умолчанию используется сортировка по возрастанию (asc)`,
 		Optional: true,
 	}
 	resp.Schema.Attributes["timeouts"] = timeouts.Attributes(ctx)

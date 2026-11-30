@@ -427,6 +427,7 @@ Read-Only:
 
 - `boot` (Boolean) Является ли диск загрузочным
 - `device_name` (String) Суффикс deviceName в dev/disk/by-id/
+- `encryption` (Attributes) Способ шифрования диска (see [below for nested schema](#nestedatt--status--storage--disks--encryption))
 - `iops` (Number) Количество операций ввода-вывода в секунду (IOPS) для диска
 - `name` (String) Уникальный в рамках ВМ псевдоним (alias) диска
 - `ready` (Attributes) Состояние ресурса Диска (see [below for nested schema](#nestedatt--status--storage--disks--ready))
@@ -436,6 +437,19 @@ Read-Only:
 Допустимые значения — положительные целые числа и дробные числа с ненулевой целой частью.
 Значение базовой единицы измерения (в байтах) должно оставаться целым.
 Регистр и лишние пробелы перед строкой, после строки и между ее частями игнорируются
+
+<a id="nestedatt--status--storage--disks--encryption"></a>
+### Nested Schema for `status.storage.disks.encryption`
+
+Read-Only:
+
+- `crypto_key_id` (String) Идентификатор пользовательского ключа
+- `key_activity` (String) Состояние ключа
+- `scheduled_destruction_time` (String) Время запланированного уничтожения пользовательского ключа
+
+Дата в формате RFC3339. Пример: 2006-01-02T15:04:05Z07:00
+- `version` (Number) Версия пользовательского ключа
+
 
 <a id="nestedatt--status--storage--disks--ready"></a>
 ### Nested Schema for `status.storage.disks.ready`
@@ -481,6 +495,7 @@ Read-Only:
 Read-Only:
 
 - `disk_type` (String) Ссылка на тип диска
+- `encryption` (Attributes) Способ шифрования диска (see [below for nested schema](#nestedatt--storage--disks--disk--spec--encryption))
 - `iops` (Number) Запрашиваемое пользователем значение IOPS
 - `size` (String) Размер в байтах. Формат: <число> [единица измерения].
 Допустимые единицы измерения: "B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB", "RB", "QB". По умолчанию: "B".
@@ -488,6 +503,14 @@ Read-Only:
 Значение базовой единицы измерения (в байтах) должно оставаться целым.
 Регистр и лишние пробелы перед строкой, после строки и между ее частями игнорируются
 - `source` (Attributes) Источник для создания диска (see [below for nested schema](#nestedatt--storage--disks--disk--spec--source))
+
+<a id="nestedatt--storage--disks--disk--spec--encryption"></a>
+### Nested Schema for `storage.disks.disk.spec.encryption`
+
+Read-Only:
+
+- `crypto_key_id` (String) Идентификатор пользовательского ключа
+
 
 <a id="nestedatt--storage--disks--disk--spec--source"></a>
 ### Nested Schema for `storage.disks.disk.spec.source`

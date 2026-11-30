@@ -98,6 +98,44 @@ func ClusterStatusAPIResponseToTFModel(ctx context.Context, am *model.ClusterSta
 		t.ClusterStatus = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.ClusterStatusClusterStatus).GetSchema().Attributes))
 	}
 
+	if am.Health != nil {
+		healthTmp, d := ClusterHealthAPIToTFModel(ctx, am.Health)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.Health = healthTmp
+	} else {
+		t.Health = types.StringNull()
+	}
+
+	if am.Conditions != nil {
+		conditions := make([]tfmodel.ClusterCondition, 0, len(am.Conditions))
+
+		for _, entity := range am.Conditions {
+			tmp, d := ClusterConditionAPIResponseToTFModel(ctx, &entity)
+			diags = append(diags, d...)
+			if diags.HasError() {
+				return nil, diags
+			}
+			conditions = append(conditions, *tmp)
+		}
+
+		conditionsList, d := types.ListValueFrom(ctx, types.ObjectType{
+			AttrTypes: tfconv.GetAttributesTypes(new(tfmodel.ClusterCondition).GetSchema().Attributes),
+		}, conditions)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		t.Conditions = conditionsList
+	} else {
+		t.Conditions = types.ListNull(types.ObjectType{
+			AttrTypes: tfconv.GetAttributesTypes(new(tfmodel.ClusterCondition).GetSchema().Attributes),
+		})
+	}
+
 	if am.Plugins != nil {
 		pluginsTmp, d := PluginsStatusAPIResponseToTFModel(ctx, am.Plugins)
 		diags = append(diags, d...)

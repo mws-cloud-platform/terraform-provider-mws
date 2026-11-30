@@ -3,25 +3,28 @@
 package model
 
 import (
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	tfcommon "go.mws.cloud/terraform-provider-mws/service/datasources/common/model"
 )
 
 type KafkaCluster struct {
-	Kind              types.String `tfsdk:"kind"`
-	Metadata          types.Object `tfsdk:"metadata"`
-	Status            types.Object `tfsdk:"status"`
-	Active            types.Bool   `tfsdk:"active"`
-	Version           types.String `tfsdk:"version"`
-	Region            types.String `tfsdk:"region"`
-	Endpoints         types.List   `tfsdk:"endpoints"`
-	Instances         types.Object `tfsdk:"instances"`
-	ProductConfig     types.String `tfsdk:"product_config"`
-	MaintenanceWindow types.Object `tfsdk:"maintenance_window"`
-	SchemaRegistry    types.Object `tfsdk:"schema_registry"`
-	Balancer          types.Object `tfsdk:"balancer"`
+	Kind                   types.String           `tfsdk:"kind"`
+	Metadata               types.Object           `tfsdk:"metadata"`
+	Status                 types.Object           `tfsdk:"status"`
+	Active                 types.Bool             `tfsdk:"active"`
+	TopicsManagementPolicy TopicsManagementPolicy `tfsdk:"topics_management_policy"`
+	Version                types.String           `tfsdk:"version"`
+	Region                 types.String           `tfsdk:"region"`
+	Endpoints              types.List             `tfsdk:"endpoints"`
+	Instances              types.Object           `tfsdk:"instances"`
+	ProductConfig          types.String           `tfsdk:"product_config"`
+	MaintenanceWindow      types.Object           `tfsdk:"maintenance_window"`
+	SchemaRegistry         types.Object           `tfsdk:"schema_registry"`
+	Balancer               types.Object           `tfsdk:"balancer"`
 }
 
 func (s *KafkaCluster) GetSchema() schema.Schema {
@@ -46,6 +49,16 @@ func (s *KafkaCluster) GetSchema() schema.Schema {
 			"active": schema.BoolAttribute{
 				MarkdownDescription: `Состояние кластера — включен или выключен`,
 				Computed:            true,
+			},
+			"topics_management_policy": schema.StringAttribute{
+				MarkdownDescription: `Политика управления топиками кластера: "MANAGED_ONLY" — управляются только топики, созданные в консоли или через MWS API/CLI; "MIXED" — пользователи с ролью "CLUSTER_ADMIN" могут создавать и управлять неуправляемыми топиками через kafka admin api`,
+				Validators: []validator.String{
+					stringvalidator.OneOf(
+						"MANAGED_ONLY",
+						"MIXED",
+					),
+				},
+				Computed: true,
 			},
 			"version": schema.StringAttribute{
 				MarkdownDescription: `Версия продукта`,

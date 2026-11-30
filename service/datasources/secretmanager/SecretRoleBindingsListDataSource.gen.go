@@ -58,7 +58,7 @@ func (m *SecretRoleBindingsListDataSource) Schema(ctx context.Context, req datas
 		MarkdownDescription: `Строка фильтра.
 Для фильтрации используется ограниченная реализация AIP-160 (https://google.aip.dev/160).
 Она включает в себя операции =, !=, OR, AND и (), фильтрацию свойств вложенных объектов и wildcard-поиск подстрок.
-Доступные ключи: spec.subject.user.idPath, spec.subject.serviceAccount.idPath, spec.subject.systemServiceAccount.idPath, spec.subject.serviceAgent.idPath, spec.subject.userFederation.id.idPath, spec.subject.userFederation.context.subject, spec.subject.userFederation.context.attribute.name, spec.subject.userFederation.context.attribute.value, metadata.id.name.`,
+Доступные ключи: spec.subject.user.idPath, spec.subject.serviceAccount.idPath, spec.subject.serviceAgent.idPath, spec.subject.userFederation.id.idPath, spec.subject.userFederation.context.subject, spec.subject.userFederation.context.attribute.name, spec.subject.userFederation.context.attribute.value, metadata.id.name.`,
 		Optional: true,
 	}
 	resp.Schema.Attributes["order_by"] = schema.StringAttribute{

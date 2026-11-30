@@ -142,7 +142,7 @@ variable "kafka_user_password" {
 
 - `cluster` (String) Название или идентификатор кластера.
 - `password` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Пароль пользователя
-- `roles` (Attributes List) Роли пользователя (see [below for nested schema](#nestedatt--roles))
+- `roles` (Attributes List) Глобальные роли пользователя, которые действуют на весь кластер. Чтобы назначить роль на отдельные топики, создайте привязку роли (see [below for nested schema](#nestedatt--roles))
 - `user` (String) Пользователь кластера.
 
 ### Optional
@@ -215,9 +215,34 @@ Optional:
 Read-Only:
 
 - `ready` (Attributes) Информация о статусе реконсиляции (see [below for nested schema](#nestedatt--status--ready))
+- `role_bindings` (Attributes List) Привязки ролей пользователя, включая привязки глобальных ролей из "spec.roles" (see [below for nested schema](#nestedatt--status--role_bindings))
 
 <a id="nestedatt--status--ready"></a>
 ### Nested Schema for `status.ready`
+
+Read-Only:
+
+- `message` (String) Описание статуса
+- `state` (String) Состояние ресурса
+
+
+<a id="nestedatt--status--role_bindings"></a>
+### Nested Schema for `status.role_bindings`
+
+Read-Only:
+
+- `ready` (Attributes) Информация о статусе реконсиляции (see [below for nested schema](#nestedatt--status--role_bindings--ready))
+- `role` (String) Роль, которую привязка назначает пользователю.
+- "ADMIN": чтение, запись и просмотр конфигурации топиков. Создавать, изменять и удалять топики роль не позволяет, для этого используйте ресурс топиков. Если роль глобальная, это "CLUSTER_ADMIN" из "spec.roles" пользователя, и она действует на весь кластер.
+- "PRODUCER": запись в топики.
+- "CONSUMER": чтение топиков.
+- "SCHEMA_REGISTRY_ADMIN", "SCHEMA_REGISTRY_WRITER", "SCHEMA_REGISTRY_READER": роли Schema Registry. Они бывают только глобальными, назначить их через привязку роли нельзя, задавайте их в "spec.roles" пользователя
+- `role_binding_id` (String) Идентификатор привязки роли
+- `topic_id` (String) Топик, на который назначена роль
+- `topic_prefix` (String) Префикс имен топиков, на которые назначена роль
+
+<a id="nestedatt--status--role_bindings--ready"></a>
+### Nested Schema for `status.role_bindings.ready`
 
 Read-Only:
 

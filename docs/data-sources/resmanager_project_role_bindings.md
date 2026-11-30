@@ -29,7 +29,7 @@ output "role_bindings" {
 - `filter` (String) Строка фильтра.
 Для фильтрации используется ограниченная реализация AIP-160 (https://google.aip.dev/160).
 Она включает в себя операции =, !=, OR, AND и (), фильтрацию свойств вложенных объектов и wildcard-поиск подстрок.
-Доступные ключи: spec.subject.user.idPath, spec.subject.serviceAccount.idPath, spec.subject.systemServiceAccount.idPath, spec.subject.serviceAgent.idPath, spec.subject.userFederation.id.idPath, spec.subject.userFederation.context.subject, spec.subject.userFederation.context.attribute.name, spec.subject.userFederation.context.attribute.value, spec.subject.userGroup.idPath, metadata.id.name.
+Доступные ключи: spec.subject.user.idPath, spec.subject.serviceAccount.idPath, spec.subject.serviceAgent.idPath, spec.subject.userFederation.id.idPath, spec.subject.userFederation.context.subject, spec.subject.userFederation.context.attribute.name, spec.subject.userFederation.context.attribute.value, spec.subject.userGroup.idPath, metadata.id.name.
 - `order_by` (String) Строка сортировки.
 Для сортировки используется реализация AIP-132 (https://google.aip.dev/132#ordering).
 Указывается перечислением полей с направлением сортировки (asc, desc) через запятую.

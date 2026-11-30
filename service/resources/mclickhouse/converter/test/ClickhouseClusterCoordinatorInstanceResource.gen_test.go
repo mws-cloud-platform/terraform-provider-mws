@@ -17,7 +17,7 @@ import (
 func TestClickhouseClusterCoordinatorInstanceResourceAPIResponseToTFModel(t *testing.T) {
 	t.Parallel()
 	apiModel := model.ClickhouseClusterCoordinatorInstanceResourceResponse{
-		Id:   mclickhouse.NewMustClickhouseClusterCoordinatorInstanceID("projectID", "u", "npf26ou85t", "d8w2odx"),
+		Id:   mclickhouse.NewMustClickhouseClusterCoordinatorInstanceID("projectID", "b", "e8r8zi", "fkioer50vs2"),
 		Zone: rm.NewMustZoneRef("zoneID"),
 	}
 	_, diags := conv.ClickhouseClusterCoordinatorInstanceResourceAPIResponseToTFModel(context.Background(), &apiModel)

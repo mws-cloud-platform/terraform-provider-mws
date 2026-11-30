@@ -8,7 +8,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"go.mws.cloud/go-sdk/pkg/optional"
 	"go.mws.cloud/go-sdk/service/vpc/model"
+	tfconv "go.mws.cloud/terraform-provider-mws/internal/conv"
 	conv "go.mws.cloud/terraform-provider-mws/service/resources/vpc/converter"
 	tfmodel "go.mws.cloud/terraform-provider-mws/service/resources/vpc/model"
 )
@@ -37,8 +39,14 @@ func TestUpdateServiceEndpointTargetSpecRequestConverters(t *testing.T) {
 
 	var nullPlanTfModel tfmodel.ServiceEndpointTargetSpec
 	var stateTfModel tfmodel.ServiceEndpointTargetSpec
+	stateTfModel.ObjectStorage = tfconv.MustKnownObjectValue(tfconv.GetAttributesTypes(new(tfmodel.CloudEndpointCommonSpec).GetSchema().Attributes))
 
-	expectedUpdateModel := &model.UpdateServiceEndpointTargetSpecRequest{}
+	expectedUpdateModel := &model.UpdateServiceEndpointTargetSpecRequest{
+		ObjectStorage: optional.OptionalNil[model.UpdateCloudEndpointCommonSpecRequest]{
+			Set:  true,
+			Null: true,
+		},
+	}
 
 	result, diags := conv.ServiceEndpointTargetSpecTFToAPIUpdateRequestModel(context.Background(), &nullPlanTfModel, &stateTfModel)
 	require.False(t, diags.HasError())

@@ -17,6 +17,7 @@ type VmType struct {
 	Memory     types.Object `tfsdk:"memory"`
 	Disks      types.Object `tfsdk:"disks"`
 	LocalDisks types.Object `tfsdk:"local_disks"`
+	Network    types.Object `tfsdk:"network"`
 }
 
 func (s *VmType) GetSchema() schema.Schema {
@@ -55,6 +56,11 @@ func (s *VmType) GetSchema() schema.Schema {
 			"local_disks": schema.SingleNestedAttribute{
 				Attributes:          new(VmTypeLocalDisksSpec).GetSchema().Attributes,
 				MarkdownDescription: `Спецификация локальных дисков, которые доступны для ВМ указанного типа`,
+				Computed:            true,
+			},
+			"network": schema.SingleNestedAttribute{
+				Attributes:          new(VmTypeNetworkSpec).GetSchema().Attributes,
+				MarkdownDescription: `Спецификация сети, которая доступна для ВМ указанного типа`,
 				Computed:            true,
 			},
 		},

@@ -10,6 +10,7 @@ import (
 type VmTypesListDataSourceModel struct {
 	FilterParam  types.String   `tfsdk:"filter"`
 	OrderByParam types.String   `tfsdk:"order_by"`
+	ProjectParam types.String   `tfsdk:"project"`
 	Timeouts     timeouts.Value `tfsdk:"timeouts"`
 	VmTypesList
 }

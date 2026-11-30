@@ -193,8 +193,10 @@ Read-Only:
 
 Read-Only:
 
+- `conditions` (Attributes List) Детали текущего состояния группы узлов (статус и здоровье) (see [below for nested schema](#nestedatt--status--conditions))
 - `cpu` (String) Количество ядер vCPU на узле
 - `data_cache` (Boolean) Включено ли кэширование данных для группы узлов. Принимает значение false, если пользователь не задавал значение для кэширования при создании диска в Managed Kubernetes
+- `health` (String) Здоровье группы узлов
 - `image_storage_iops` (Number) Количество операций ввода-вывода в секунду (IOPS) для хранилища образов и контейнеров
 - `image_storage_size` (String) Размер в байтах. Формат: <число> [единица измерения].
 Допустимые единицы измерения: "B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB", "RB", "QB". По умолчанию: "B".
@@ -221,6 +223,15 @@ Read-Only:
 - `taints` (Attributes List) (see [below for nested schema](#nestedatt--status--taints))
 - `version_control` (Attributes) (see [below for nested schema](#nestedatt--status--version_control))
 - `vm_type` (Attributes) (see [below for nested schema](#nestedatt--status--vm_type))
+
+<a id="nestedatt--status--conditions"></a>
+### Nested Schema for `status.conditions`
+
+Read-Only:
+
+- `message` (String) Расширенная информация для кода текущего состояния группы узлов
+- `reason` (String) Код текущего состояния группы узлов
+
 
 <a id="nestedatt--status--labels"></a>
 ### Nested Schema for `status.labels`
@@ -279,7 +290,7 @@ Read-Only:
 Read-Only:
 
 - `message` (String)
-- `state` (String) Текущий статус группы узлов
+- `state` (String) Текущий статус группы узлов. Отображает текущие операции, производимые над группой узлов
 
 
 <a id="nestedatt--status--ready"></a>

@@ -19,6 +19,13 @@ func TestStorageDiskSpecAPIOptionalResponseToTFModel(t *testing.T) {
 	require.False(t, diags.HasError())
 }
 
+func TestStorageDiskSpecEncryptionAPIOptionalResponseToTFModel(t *testing.T) {
+	t.Parallel()
+	apiModel := model.StorageDiskSpecEncryptionOptionalResponse{}
+	_, diags := conv.StorageDiskSpecEncryptionAPIOptionalResponseToTFModel(context.Background(), &apiModel)
+	require.False(t, diags.HasError())
+}
+
 func TestStorageDiskSpecSourceAPIOptionalResponseToTFModel(t *testing.T) {
 	t.Parallel()
 	apiModel := model.StorageDiskSpecSourceOptionalResponse{}

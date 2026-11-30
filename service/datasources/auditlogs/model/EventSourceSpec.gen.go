@@ -17,10 +17,12 @@ func (s *EventSourceSpec) GetSchema() schema.Schema {
 		MarkdownDescription: ``,
 		Attributes: map[string]schema.Attribute{
 			"project": schema.StringAttribute{
-				Computed: true,
+				MarkdownDescription: `Источник событий: проект`,
+				Computed:            true,
 			},
 			"organization": schema.StringAttribute{
-				Computed: true,
+				MarkdownDescription: `Источник событий: организация`,
+				Computed:            true,
 			},
 		},
 	}

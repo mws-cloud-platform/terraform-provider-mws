@@ -13,6 +13,7 @@ import (
 
 	"go.mws.cloud/go-sdk/service/compute/model"
 	"go.mws.cloud/go-sdk/service/resources/references/compute"
+	"go.mws.cloud/go-sdk/service/resources/references/kms"
 	tfconv "go.mws.cloud/terraform-provider-mws/internal/conv"
 	tfmodel "go.mws.cloud/terraform-provider-mws/service/resources/compute/model"
 )
@@ -64,6 +65,24 @@ func StorageDiskSpecAPIOptionalResponseToTFModel(ctx context.Context, am *model.
 		t.Iops = iopsTmp
 	} else {
 		t.Iops = types.Int64Null()
+	}
+
+	if val, ok := am.Encryption.Get(); ok {
+		encryptionTmp, d := StorageDiskSpecEncryptionAPIOptionalResponseToTFModel(ctx, &val)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		encryptionTfObject, d := types.ObjectValueFrom(ctx,
+			tfconv.GetAttributesTypes(new(tfmodel.StorageDiskSpecEncryption).GetSchema().Attributes),
+			*encryptionTmp)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.Encryption = encryptionTfObject
+	} else {
+		t.Encryption = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.StorageDiskSpecEncryption).GetSchema().Attributes))
 	}
 
 	return &t, diags
@@ -118,6 +137,22 @@ func StorageDiskSpecTFToAPIRequestModel(ctx context.Context, plan *tfmodel.Stora
 			return nil, diags
 		}
 		am.Iops = iopsTmp
+	}
+
+	if !plan.Encryption.IsNull() && !plan.Encryption.IsUnknown() {
+		encryptionPlan := tfmodel.StorageDiskSpecEncryption{}
+		encryptionPlanDiag := plan.Encryption.As(ctx, &encryptionPlan, basetypes.ObjectAsOptions{})
+		diags = append(diags, encryptionPlanDiag...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		encryptionTmp, encryptionDiag := StorageDiskSpecEncryptionTFToAPIRequestModel(ctx, &encryptionPlan)
+		diags = append(diags, encryptionDiag...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		am.Encryption = encryptionTmp
 	}
 
 	return &am, diags
@@ -193,6 +228,97 @@ func StorageDiskSpecTFToAPIUpdateRequestModel(ctx context.Context, plan, state *
 				return nil, diags
 			}
 			am.Iops.SetTo(*iopsTmp)
+		}
+	}
+
+	if !plan.Encryption.Equal(state.Encryption) {
+		if !plan.Encryption.IsNull() && !plan.Encryption.IsUnknown() {
+			encryptionPlan := tfmodel.StorageDiskSpecEncryption{}
+			encryptionPlanDiag := plan.Encryption.As(ctx, &encryptionPlan, basetypes.ObjectAsOptions{})
+			diags = append(diags, encryptionPlanDiag...)
+			if diags.HasError() {
+				return nil, diags
+			}
+
+			encryptionState := tfmodel.StorageDiskSpecEncryption{}
+			if !state.Encryption.IsNull() && !state.Encryption.IsUnknown() {
+				encryptionStateDiag := state.Encryption.As(ctx, &encryptionState, basetypes.ObjectAsOptions{})
+				diags = append(diags, encryptionStateDiag...)
+				if diags.HasError() {
+					return nil, diags
+				}
+			}
+
+			encryptionTmp, encryptionDiag := StorageDiskSpecEncryptionTFToAPIUpdateRequestModel(ctx, &encryptionPlan, &encryptionState)
+			diags = append(diags, encryptionDiag...)
+			if diags.HasError() {
+				return nil, diags
+			}
+			am.Encryption.SetTo(*encryptionTmp)
+		} else if plan.Encryption.IsNull() {
+			am.Encryption.SetToNull()
+		}
+	}
+
+	return &am, diags
+}
+
+func StorageDiskSpecEncryptionAPIOptionalResponseToTFModel(ctx context.Context, am *model.StorageDiskSpecEncryptionOptionalResponse) (*tfmodel.StorageDiskSpecEncryption, tfdiag.Diagnostics) {
+	if am == nil {
+		return nil, nil
+	}
+
+	var diags tfdiag.Diagnostics
+	var t tfmodel.StorageDiskSpecEncryption
+
+	if val, ok := am.CryptoKeyId.Get(); ok {
+		t.CryptoKeyId = types.StringPointerValue(new(val.Path()))
+	} else {
+		t.CryptoKeyId = types.StringNull()
+	}
+
+	return &t, diags
+}
+
+func StorageDiskSpecEncryptionTFToAPIRequestModel(ctx context.Context, plan *tfmodel.StorageDiskSpecEncryption) (*model.StorageDiskSpecEncryptionRequest, tfdiag.Diagnostics) {
+	if plan == nil {
+		return nil, nil
+	}
+
+	var diags tfdiag.Diagnostics
+	var am model.StorageDiskSpecEncryptionRequest
+
+	if !plan.CryptoKeyId.IsNull() && !plan.CryptoKeyId.IsUnknown() {
+		cryptoKeyIdRef, err := kms.ParseCryptoKeyRef(ctx, plan.CryptoKeyId.ValueString())
+		if err != nil {
+			diags.AddError("reference parsing", err.Error())
+			return nil, diags
+		}
+		am.CryptoKeyId = &cryptoKeyIdRef
+	}
+
+	return &am, diags
+}
+
+func StorageDiskSpecEncryptionTFToAPIUpdateRequestModel(ctx context.Context, plan, state *tfmodel.StorageDiskSpecEncryption) (*model.UpdateStorageDiskSpecEncryptionRequest, tfdiag.Diagnostics) {
+	if plan == nil {
+		return nil, nil
+	}
+	if state == nil {
+		state = &tfmodel.StorageDiskSpecEncryption{}
+	}
+
+	var diags tfdiag.Diagnostics
+	var am model.UpdateStorageDiskSpecEncryptionRequest
+
+	if !plan.CryptoKeyId.Equal(state.CryptoKeyId) {
+		if !plan.CryptoKeyId.IsNull() && !plan.CryptoKeyId.IsUnknown() {
+			cryptoKeyIdRef, err := kms.ParseCryptoKeyRef(ctx, plan.CryptoKeyId.ValueString())
+			if err != nil {
+				diags.AddError("reference parsing", err.Error())
+				return nil, diags
+			}
+			am.CryptoKeyId.SetTo(cryptoKeyIdRef)
 		}
 	}
 

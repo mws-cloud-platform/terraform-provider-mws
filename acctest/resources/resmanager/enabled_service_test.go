@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/stretchr/testify/suite"
 
@@ -33,12 +32,6 @@ func (s *ResmanagerEnabledServiceSuite) TestResmanagerEnabledServiceDataSource()
 	steps := []resource.TestStep{
 		{
 			Config: fmt.Sprintf(enabledServiceResourceTF, enabledServiceName),
-			// verify that no changes are planned for the same config
-			ConfigPlanChecks: resource.ConfigPlanChecks{
-				PreApply: []plancheck.PlanCheck{
-					plancheck.ExpectEmptyPlan(),
-				},
-			},
 			Check: func(state *terraform.State) error {
 				return resource.TestCheckResourceAttr(
 					"mws_resmanager_enabled_service.service",

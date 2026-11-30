@@ -54,7 +54,7 @@ func (m *VirtualMachinesListDataSource) Schema(ctx context.Context, req datasour
 		MarkdownDescription: `Строка фильтра.
 Для фильтрации используется ограниченная реализация AIP-160 (https://google.aip.dev/160).
 Она включает в себя операции =, !=, OR, AND и (), фильтрацию свойств вложенных объектов и wildcard-поиск подстрок.
-Доступные ключи: metadata.id.name, metadata.displayName, spec.placementGroup, status.network.networkInterfaces.addresses.ipAddress, status.network.networkInterfaces.addresses.oneToOneNat.external.ipAddress, status.region.`,
+Доступные ключи: metadata.id.name, metadata.displayName, status.network.networkInterfaces.addresses.ipAddress, status.network.networkInterfaces.addresses.oneToOneNat.external.ipAddress.`,
 		Optional: true,
 	}
 	resp.Schema.Attributes["order_by"] = schema.StringAttribute{
@@ -62,7 +62,7 @@ func (m *VirtualMachinesListDataSource) Schema(ctx context.Context, req datasour
 Для сортировки используется реализация AIP-132 (https://google.aip.dev/132#ordering).
 Указывается перечислением полей с направлением сортировки (asc, desc) через запятую.
 По умолчанию используется сортировка по возрастанию (asc).
-Доступные ключи: metadata.createTime, metadata.id.name, status.ready.state, spec.zone, spec.hardware.power, status.hardware.cpu.vcpuCount, status.hardware.memory.capacity.`,
+Доступные ключи: metadata.createTime, metadata.id.name, status.ready.state, spec.zone, spec.hardware.power.`,
 		Optional: true,
 	}
 	resp.Schema.Attributes["timeouts"] = timeouts.Attributes(ctx)

@@ -47,6 +47,20 @@ func NatGatewayAPIOptionalResponseToTFModel(ctx context.Context, am *model.NatGa
 		t.Metadata = types.ObjectNull(tfconv.GetAttributesTypes(new(tfcommon.CommonTypedResourceMetadata).GetSchema().Attributes))
 	}
 
+	specTmp, d := NatGatewaySpecAPIOptionalResponseToTFModel(ctx, &am.Spec)
+	diags = append(diags, d...)
+	if diags.HasError() {
+		return nil, diags
+	}
+	specTfObject, d := types.ObjectValueFrom(ctx,
+		tfconv.GetAttributesTypes(new(tfmodel.NatGatewaySpec).GetSchema().Attributes),
+		*specTmp)
+	diags = append(diags, d...)
+	if diags.HasError() {
+		return nil, diags
+	}
+	t.Spec = specTfObject
+
 	if am.Status != nil {
 		statusTmp, d := NatGatewayStatusAPIResponseToTFModel(ctx, am.Status)
 		diags = append(diags, d...)

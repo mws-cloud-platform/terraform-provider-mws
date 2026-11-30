@@ -111,11 +111,28 @@ Read-Only:
 
 Read-Only:
 
+- `algorithm` (Attributes) Характеристики криптографического алгоритма ключа (тип и назначение).
+Определяются алгоритмом "spec.defaultAlgorithm" и не меняются в течение жизни ключа (see [below for nested schema](#nestedatt--status--algorithm))
 - `destruction` (Attributes) Информация о процессе уничтожения криптографического ключа.
 Этот раздел присутствует только в том случае, если ключ запланирован к уничтожению
 или уже уничтожен (see [below for nested schema](#nestedatt--status--destruction))
 - `ready` (Attributes) Информация о статусе реконсиляции (see [below for nested schema](#nestedatt--status--ready))
 - `rotation` (Attributes) (see [below for nested schema](#nestedatt--status--rotation))
+
+<a id="nestedatt--status--algorithm"></a>
+### Nested Schema for `status.algorithm`
+
+Read-Only:
+
+- `purpose` (String) Назначение криптографического алгоритма ключа — какие криптографические операции разрешены с ключом.
+Возможные значения:
+- "ENCRYPT_DECRYPT": шифрование и расшифрование
+- "SIGN_VERIFY": создание и проверка цифровой подписи
+- `type` (String) Тип криптографического алгоритма ключа.
+Возможные значения:
+- "SYMMETRIC": симметричный алгоритм — один секретный ключ для шифрования и расшифрования
+- "ASYMMETRIC": асимметричный алгоритм — пара из открытого и закрытого ключей (public и private)
+
 
 <a id="nestedatt--status--destruction"></a>
 ### Nested Schema for `status.destruction`

@@ -75,6 +75,17 @@ func KafkaClusterAPIResponseToTFModel(ctx context.Context, am *model.KafkaCluste
 		t.Active = types.BoolNull()
 	}
 
+	if am.Spec.TopicsManagementPolicy != nil {
+		topicsManagementPolicyTmp, d := TopicsManagementPolicyAPIToTFModel(ctx, am.Spec.TopicsManagementPolicy)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.TopicsManagementPolicy = topicsManagementPolicyTmp
+	} else {
+		t.TopicsManagementPolicy = types.StringNull()
+	}
+
 	t.Version = types.StringValue(am.Spec.Version)
 
 	if am.Spec.Region != nil {
@@ -213,6 +224,15 @@ func KafkaClusterTFToAPIRequestModel(ctx context.Context, plan *tfmodel.KafkaClu
 
 	if !plan.Active.IsNull() && !plan.Active.IsUnknown() {
 		am.Spec.Active = plan.Active.ValueBoolPointer()
+	}
+
+	if !plan.TopicsManagementPolicy.IsNull() && !plan.TopicsManagementPolicy.IsUnknown() {
+		topicsManagementPolicyTmp, topicsManagementPolicyDiag := TopicsManagementPolicyTFToAPIModel(ctx, plan.TopicsManagementPolicy)
+		diags = append(diags, topicsManagementPolicyDiag...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		am.Spec.TopicsManagementPolicy = topicsManagementPolicyTmp
 	}
 
 	if !plan.Version.IsNull() && !plan.Version.IsUnknown() {
@@ -365,6 +385,20 @@ func KafkaClusterTFToAPIUpdateRequestModel(ctx context.Context, plan, state *tfm
 				am.Spec.SetTo(model.UpdateKafkaClusterSpecRequest{})
 			}
 			am.Spec.Value.Active.SetTo(plan.Active.ValueBool())
+		}
+	}
+
+	if !plan.TopicsManagementPolicy.Equal(state.TopicsManagementPolicy) {
+		if !plan.TopicsManagementPolicy.IsNull() && !plan.TopicsManagementPolicy.IsUnknown() {
+			if !am.Spec.IsSet() {
+				am.Spec.SetTo(model.UpdateKafkaClusterSpecRequest{})
+			}
+			topicsManagementPolicyTmp, topicsManagementPolicyDiag := TopicsManagementPolicyTFToAPIModel(ctx, plan.TopicsManagementPolicy)
+			diags = append(diags, topicsManagementPolicyDiag...)
+			if diags.HasError() {
+				return nil, diags
+			}
+			am.Spec.Value.TopicsManagementPolicy.SetTo(*topicsManagementPolicyTmp)
 		}
 	}
 

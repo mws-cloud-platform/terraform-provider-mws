@@ -40,15 +40,53 @@ func TestUpdateStorageDiskSpecRequestConverters(t *testing.T) {
 	var nullPlanTfModel tfmodel.StorageDiskSpec
 	var stateTfModel tfmodel.StorageDiskSpec
 	stateTfModel.Source = tfconv.MustKnownObjectValue(tfconv.GetAttributesTypes(new(tfmodel.StorageDiskSpecSource).GetSchema().Attributes))
+	stateTfModel.Encryption = tfconv.MustKnownObjectValue(tfconv.GetAttributesTypes(new(tfmodel.StorageDiskSpecEncryption).GetSchema().Attributes))
 
 	expectedUpdateModel := &model.UpdateStorageDiskSpecRequest{
 		Source: optional.OptionalNil[model.UpdateStorageDiskSpecSourceRequest]{
 			Set:  true,
 			Null: true,
 		},
+		Encryption: optional.OptionalNil[model.UpdateStorageDiskSpecEncryptionRequest]{
+			Set:  true,
+			Null: true,
+		},
 	}
 
 	result, diags := conv.StorageDiskSpecTFToAPIUpdateRequestModel(context.Background(), &nullPlanTfModel, &stateTfModel)
+	require.False(t, diags.HasError())
+
+	require.Equal(t, expectedUpdateModel, result)
+}
+
+func TestStorageDiskSpecEncryptionOptionalResponseConverters(t *testing.T) {
+	t.Parallel()
+	apiModelRequest := model.StorageDiskSpecEncryptionRequest{}
+
+	apiModelResponse, err := model.StorageDiskSpecEncryptionRequestToOptionalResponse(&apiModelRequest)
+	require.NoError(t, err)
+
+	tfModel, diags := conv.StorageDiskSpecEncryptionAPIOptionalResponseToTFModel(context.Background(), apiModelResponse)
+	require.False(t, diags.HasError())
+
+	filledApiModelRequest, diags := conv.StorageDiskSpecEncryptionTFToAPIRequestModel(context.Background(), tfModel)
+	require.False(t, diags.HasError())
+
+	result, err := model.StorageDiskSpecEncryptionRequestToOptionalResponse(filledApiModelRequest)
+	require.NoError(t, err)
+
+	require.Equal(t, *apiModelResponse, *result)
+}
+
+func TestUpdateStorageDiskSpecEncryptionRequestConverters(t *testing.T) {
+	t.Parallel()
+
+	var nullPlanTfModel tfmodel.StorageDiskSpecEncryption
+	var stateTfModel tfmodel.StorageDiskSpecEncryption
+
+	expectedUpdateModel := &model.UpdateStorageDiskSpecEncryptionRequest{}
+
+	result, diags := conv.StorageDiskSpecEncryptionTFToAPIUpdateRequestModel(context.Background(), &nullPlanTfModel, &stateTfModel)
 	require.False(t, diags.HasError())
 
 	require.Equal(t, expectedUpdateModel, result)

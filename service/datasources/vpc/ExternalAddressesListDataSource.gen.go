@@ -54,7 +54,7 @@ func (m *ExternalAddressesListDataSource) Schema(ctx context.Context, req dataso
 		MarkdownDescription: `Строка фильтра.
 Для фильтрации используется ограниченная реализация AIP-160 (https://google.aip.dev/160).
 Она включает в себя операции =, !=, OR, AND и (), фильтрацию свойств вложенных объектов и wildcard-поиск подстрок.
-Доступные ключи: metadata.id.name, metadata.displayName, spec.version, status.ipAddress, status.ready.state, status.region.region.`,
+Доступные ключи: metadata.id.name, metadata.displayName, status.ipAddress, status.ready.state, status.region.region.`,
 		Optional: true,
 	}
 	resp.Schema.Attributes["order_by"] = schema.StringAttribute{

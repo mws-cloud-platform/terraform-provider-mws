@@ -20,13 +20,15 @@ func (s *EventSourceSpec) GetSchema() schema.Schema {
 		MarkdownDescription: ``,
 		Attributes: map[string]schema.Attribute{
 			"project": schema.StringAttribute{
-				Optional: true,
+				MarkdownDescription: `Источник событий: проект`,
+				Optional:            true,
 				PlanModifiers: []planmodifier.String{
 					localstringplanmodifier.RequiresReplaceIfRemoved(),
 				},
 			},
 			"organization": schema.StringAttribute{
-				Optional: true,
+				MarkdownDescription: `Источник событий: организация`,
+				Optional:            true,
 				PlanModifiers: []planmodifier.String{
 					localstringplanmodifier.RequiresReplaceIfRemoved(),
 				},

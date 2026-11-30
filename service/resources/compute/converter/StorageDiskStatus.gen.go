@@ -4,6 +4,7 @@ package converter
 
 import (
 	"context"
+	"time"
 
 	tfdiag "github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -65,6 +66,59 @@ func StorageDiskStatusAPIResponseToTFModel(ctx context.Context, am *model.Storag
 		t.Size = types.StringValue(ptr.Value(am.Size.RawValue()))
 	} else {
 		t.Size = types.StringNull()
+	}
+
+	if am.Encryption != nil {
+		encryptionTmp, d := StorageDiskStatusEncryptionAPIResponseToTFModel(ctx, am.Encryption)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		encryptionTfObject, d := types.ObjectValueFrom(ctx,
+			tfconv.GetAttributesTypes(new(tfmodel.StorageDiskStatusEncryption).GetSchema().Attributes),
+			*encryptionTmp)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.Encryption = encryptionTfObject
+	} else {
+		t.Encryption = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.StorageDiskStatusEncryption).GetSchema().Attributes))
+	}
+
+	return &t, diags
+}
+
+func StorageDiskStatusEncryptionAPIResponseToTFModel(ctx context.Context, am *model.StorageDiskStatusEncryptionResponse) (*tfmodel.StorageDiskStatusEncryption, tfdiag.Diagnostics) {
+	if am == nil {
+		return nil, nil
+	}
+
+	var diags tfdiag.Diagnostics
+	var t tfmodel.StorageDiskStatusEncryption
+
+	if am.CryptoKeyId != nil {
+		t.CryptoKeyId = types.StringPointerValue(new(am.CryptoKeyId.Path()))
+	} else {
+		t.CryptoKeyId = types.StringNull()
+	}
+
+	if am.Version != nil {
+		t.Version = types.Int64PointerValue(new(int64(*am.Version)))
+	} else {
+		t.Version = types.Int64Null()
+	}
+
+	if am.KeyActivity != nil {
+		t.KeyActivity = types.StringPointerValue(new(string(*am.KeyActivity)))
+	} else {
+		t.KeyActivity = types.StringNull()
+	}
+
+	if am.ScheduledDestructionTime != nil {
+		t.ScheduledDestructionTime = types.StringPointerValue(new(am.ScheduledDestructionTime.Format(time.RFC3339)))
+	} else {
+		t.ScheduledDestructionTime = types.StringNull()
 	}
 
 	return &t, diags

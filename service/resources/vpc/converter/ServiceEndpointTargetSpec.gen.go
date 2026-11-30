@@ -6,8 +6,11 @@ import (
 	"context"
 
 	tfdiag "github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
 	"go.mws.cloud/go-sdk/service/vpc/model"
+	tfconv "go.mws.cloud/terraform-provider-mws/internal/conv"
 	tfmodel "go.mws.cloud/terraform-provider-mws/service/resources/vpc/model"
 )
 
@@ -19,6 +22,24 @@ func ServiceEndpointTargetSpecAPIOptionalResponseToTFModel(ctx context.Context, 
 	var diags tfdiag.Diagnostics
 	var t tfmodel.ServiceEndpointTargetSpec
 
+	if val, ok := am.ObjectStorage.Get(); ok {
+		objectStorageTmp, d := CloudEndpointCommonSpecAPIOptionalResponseToTFModel(ctx, &val)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		objectStorageTfObject, d := types.ObjectValueFrom(ctx,
+			tfconv.GetAttributesTypes(new(tfmodel.CloudEndpointCommonSpec).GetSchema().Attributes),
+			*objectStorageTmp)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.ObjectStorage = objectStorageTfObject
+	} else {
+		t.ObjectStorage = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.CloudEndpointCommonSpec).GetSchema().Attributes))
+	}
+
 	return &t, diags
 }
 
@@ -29,6 +50,22 @@ func ServiceEndpointTargetSpecTFToAPIRequestModel(ctx context.Context, plan *tfm
 
 	var diags tfdiag.Diagnostics
 	var am model.ServiceEndpointTargetSpecRequest
+
+	if !plan.ObjectStorage.IsNull() && !plan.ObjectStorage.IsUnknown() {
+		objectStoragePlan := tfmodel.CloudEndpointCommonSpec{}
+		objectStoragePlanDiag := plan.ObjectStorage.As(ctx, &objectStoragePlan, basetypes.ObjectAsOptions{})
+		diags = append(diags, objectStoragePlanDiag...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		objectStorageTmp, objectStorageDiag := CloudEndpointCommonSpecTFToAPIRequestModel(ctx, &objectStoragePlan)
+		diags = append(diags, objectStorageDiag...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		am.ObjectStorage = objectStorageTmp
+	}
 
 	return &am, diags
 }
@@ -43,6 +80,35 @@ func ServiceEndpointTargetSpecTFToAPIUpdateRequestModel(ctx context.Context, pla
 
 	var diags tfdiag.Diagnostics
 	var am model.UpdateServiceEndpointTargetSpecRequest
+
+	if !plan.ObjectStorage.Equal(state.ObjectStorage) {
+		if !plan.ObjectStorage.IsNull() && !plan.ObjectStorage.IsUnknown() {
+			objectStoragePlan := tfmodel.CloudEndpointCommonSpec{}
+			objectStoragePlanDiag := plan.ObjectStorage.As(ctx, &objectStoragePlan, basetypes.ObjectAsOptions{})
+			diags = append(diags, objectStoragePlanDiag...)
+			if diags.HasError() {
+				return nil, diags
+			}
+
+			objectStorageState := tfmodel.CloudEndpointCommonSpec{}
+			if !state.ObjectStorage.IsNull() && !state.ObjectStorage.IsUnknown() {
+				objectStorageStateDiag := state.ObjectStorage.As(ctx, &objectStorageState, basetypes.ObjectAsOptions{})
+				diags = append(diags, objectStorageStateDiag...)
+				if diags.HasError() {
+					return nil, diags
+				}
+			}
+
+			objectStorageTmp, objectStorageDiag := CloudEndpointCommonSpecTFToAPIUpdateRequestModel(ctx, &objectStoragePlan, &objectStorageState)
+			diags = append(diags, objectStorageDiag...)
+			if diags.HasError() {
+				return nil, diags
+			}
+			am.ObjectStorage.SetTo(*objectStorageTmp)
+		} else if plan.ObjectStorage.IsNull() {
+			am.ObjectStorage.SetToNull()
+		}
+	}
 
 	return &am, diags
 }

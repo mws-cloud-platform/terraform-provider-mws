@@ -26,6 +26,13 @@ func TestCryptoKeyStatusAPIResponseToTFModel(t *testing.T) {
 	require.False(t, diags.HasError())
 }
 
+func TestCryptoKeyStatusAlgorithmAPIResponseToTFModel(t *testing.T) {
+	t.Parallel()
+	apiModel := model.CryptoKeyStatusAlgorithmResponse{}
+	_, diags := conv.CryptoKeyStatusAlgorithmAPIResponseToTFModel(context.Background(), &apiModel)
+	require.False(t, diags.HasError())
+}
+
 func TestCryptoKeyStatusDestructionAPIResponseToTFModel(t *testing.T) {
 	t.Parallel()
 	apiModel := model.CryptoKeyStatusDestructionResponse{}

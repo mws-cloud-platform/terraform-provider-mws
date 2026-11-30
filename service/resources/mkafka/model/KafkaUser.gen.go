@@ -67,7 +67,7 @@ func (s *KafkaUser) GetSchema() schema.Schema {
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: new(KafkaClusterRole).GetSchema().Attributes,
 				},
-				MarkdownDescription: `Роли пользователя`,
+				MarkdownDescription: `Глобальные роли пользователя, которые действуют на весь кластер. Чтобы назначить роль на отдельные топики, создайте привязку роли`,
 				Required:            true,
 			},
 		},

@@ -8,10 +8,11 @@ import (
 )
 
 type StorageDiskSpec struct {
-	Size     types.String `tfsdk:"size"`
-	Source   types.Object `tfsdk:"source"`
-	DiskType types.String `tfsdk:"disk_type"`
-	Iops     Iops         `tfsdk:"iops"`
+	Size       types.String `tfsdk:"size"`
+	Source     types.Object `tfsdk:"source"`
+	DiskType   types.String `tfsdk:"disk_type"`
+	Iops       Iops         `tfsdk:"iops"`
+	Encryption types.Object `tfsdk:"encryption"`
 }
 
 func (s *StorageDiskSpec) GetSchema() schema.Schema {
@@ -37,6 +38,27 @@ func (s *StorageDiskSpec) GetSchema() schema.Schema {
 			},
 			"iops": schema.Int64Attribute{
 				MarkdownDescription: `Запрашиваемое пользователем значение IOPS`,
+				Computed:            true,
+			},
+			"encryption": schema.SingleNestedAttribute{
+				Attributes:          new(StorageDiskSpecEncryption).GetSchema().Attributes,
+				MarkdownDescription: `Способ шифрования диска`,
+				Computed:            true,
+			},
+		},
+	}
+}
+
+type StorageDiskSpecEncryption struct {
+	CryptoKeyId types.String `tfsdk:"crypto_key_id"`
+}
+
+func (s *StorageDiskSpecEncryption) GetSchema() schema.Schema {
+	return schema.Schema{
+		MarkdownDescription: `Представление поля Encryption анонимного типа структуры StorageDiskSpec`,
+		Attributes: map[string]schema.Attribute{
+			"crypto_key_id": schema.StringAttribute{
+				MarkdownDescription: `Идентификатор пользовательского ключа`,
 				Computed:            true,
 			},
 		},

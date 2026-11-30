@@ -13,7 +13,7 @@ type NodeGroupSpecNetwork struct {
 
 func (s *NodeGroupSpecNetwork) GetSchema() schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: `Настройки сети группы узлов.`,
+		MarkdownDescription: `Настройки сети группы узлов`,
 		Attributes: map[string]schema.Attribute{
 			"primary_interface": schema.SingleNestedAttribute{
 				Attributes:          new(NodeGroupSpecNetworkPrimaryInterface).GetSchema().Attributes,

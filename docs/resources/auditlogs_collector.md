@@ -124,8 +124,8 @@ Optional:
 
 Optional:
 
-- `organization` (String)
-- `project` (String)
+- `organization` (String) Источник событий: организация
+- `project` (String) Источник событий: проект
 
 
 <a id="nestedatt--metadata"></a>

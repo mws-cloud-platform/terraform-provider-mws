@@ -63,6 +63,41 @@ func StorageDiskSpecAPIOptionalResponseToTFModel(ctx context.Context, am *model.
 		t.Iops = types.Int64Null()
 	}
 
+	if val, ok := am.Encryption.Get(); ok {
+		encryptionTmp, d := StorageDiskSpecEncryptionAPIOptionalResponseToTFModel(ctx, &val)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		encryptionTfObject, d := types.ObjectValueFrom(ctx,
+			tfconv.GetAttributesTypes(new(tfmodel.StorageDiskSpecEncryption).GetSchema().Attributes),
+			*encryptionTmp)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.Encryption = encryptionTfObject
+	} else {
+		t.Encryption = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.StorageDiskSpecEncryption).GetSchema().Attributes))
+	}
+
+	return &t, diags
+}
+
+func StorageDiskSpecEncryptionAPIOptionalResponseToTFModel(ctx context.Context, am *model.StorageDiskSpecEncryptionOptionalResponse) (*tfmodel.StorageDiskSpecEncryption, tfdiag.Diagnostics) {
+	if am == nil {
+		return nil, nil
+	}
+
+	var diags tfdiag.Diagnostics
+	var t tfmodel.StorageDiskSpecEncryption
+
+	if val, ok := am.CryptoKeyId.Get(); ok {
+		t.CryptoKeyId = types.StringPointerValue(new(val.Path()))
+	} else {
+		t.CryptoKeyId = types.StringNull()
+	}
+
 	return &t, diags
 }
 

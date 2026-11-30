@@ -15,6 +15,7 @@ type CryptoKeyStatus struct {
 	tfcommon.ResourceStatus
 	Rotation    types.Object `tfsdk:"rotation"`
 	Destruction types.Object `tfsdk:"destruction"`
+	Algorithm   types.Object `tfsdk:"algorithm"`
 }
 
 func (s *CryptoKeyStatus) GetSchema() schema.Schema {
@@ -35,6 +36,51 @@ func (s *CryptoKeyStatus) GetSchema() schema.Schema {
 				MarkdownDescription: `Информация о процессе уничтожения криптографического ключа.
 Этот раздел присутствует только в том случае, если ключ запланирован к уничтожению
 или уже уничтожен`,
+				Computed: true,
+			},
+			"algorithm": schema.SingleNestedAttribute{
+				Attributes: new(CryptoKeyStatusAlgorithm).GetSchema().Attributes,
+				MarkdownDescription: `Характеристики криптографического алгоритма ключа (тип и назначение).
+Определяются алгоритмом "spec.defaultAlgorithm" и не меняются в течение жизни ключа`,
+				Computed: true,
+			},
+		},
+	}
+}
+
+type CryptoKeyStatusAlgorithm struct {
+	Type    CryptoKeyAlgorithmType    `tfsdk:"type"`
+	Purpose CryptoKeyAlgorithmPurpose `tfsdk:"purpose"`
+}
+
+func (s *CryptoKeyStatusAlgorithm) GetSchema() schema.Schema {
+	return schema.Schema{
+		MarkdownDescription: `Представление поля Algorithm анонимного типа структуры CryptoKeyStatus`,
+		Attributes: map[string]schema.Attribute{
+			"type": schema.StringAttribute{
+				MarkdownDescription: `Тип криптографического алгоритма ключа.
+Возможные значения:
+- "SYMMETRIC": симметричный алгоритм — один секретный ключ для шифрования и расшифрования
+- "ASYMMETRIC": асимметричный алгоритм — пара из открытого и закрытого ключей (public и private)`,
+				Validators: []validator.String{
+					stringvalidator.OneOf(
+						"SYMMETRIC",
+						"ASYMMETRIC",
+					),
+				},
+				Computed: true,
+			},
+			"purpose": schema.StringAttribute{
+				MarkdownDescription: `Назначение криптографического алгоритма ключа — какие криптографические операции разрешены с ключом.
+Возможные значения:
+- "ENCRYPT_DECRYPT": шифрование и расшифрование
+- "SIGN_VERIFY": создание и проверка цифровой подписи`,
+				Validators: []validator.String{
+					stringvalidator.OneOf(
+						"ENCRYPT_DECRYPT",
+						"SIGN_VERIFY",
+					),
+				},
 				Computed: true,
 			},
 		},

@@ -25,12 +25,16 @@ data "mws_compute_vm_types" "all" {
 - `filter` (String) Строка фильтра.
 Для фильтрации используется ограниченная реализация AIP-160 (https://google.aip.dev/160).
 Она включает в себя операции =, !=, OR, AND и (), фильтрацию свойств вложенных объектов и wildcard-поиск подстрок.
-Доступные ключи: metadata.id.name, status.zones.name, status.zones.region.
+Доступные ключи: metadata.id.name.
 - `order_by` (String) Строка сортировки.
 Для сортировки используется реализация AIP-132 (https://google.aip.dev/132#ordering).
 Указывается перечислением полей с направлением сортировки (asc, desc) через запятую.
 По умолчанию используется сортировка по возрастанию (asc).
 Доступные ключи: metadata.id.name.
+- `project` (String) Если задано имя проекта, то в ответе будут возвращены все типы ВМ, доступные в рамках данного проекта, включая скрытые из общего каталога.
+Если у пользователя нет доступа к проекту, будет возвращена ошибка "403".
+Если имя проекта не задано, то будет возвращен список типов ВМ, доступных в общем каталоге.
+Задать для типа ВМ доступность в рамках проекта можно при помощи параметра "spec.availability.allowedProjects".
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
 
 ### Read-Only
@@ -56,6 +60,7 @@ Read-Only:
 - `local_disks` (Attributes) Спецификация локальных дисков, которые доступны для ВМ указанного типа (see [below for nested schema](#nestedatt--items--local_disks))
 - `memory` (Attributes) Спецификация RAM, которая доступна для ВМ указанного типа (see [below for nested schema](#nestedatt--items--memory))
 - `metadata` (Attributes) Метаданные типа ВМ (see [below for nested schema](#nestedatt--items--metadata))
+- `network` (Attributes) Спецификация сети, которая доступна для ВМ указанного типа (see [below for nested schema](#nestedatt--items--network))
 - `status` (Attributes) Статус типа ВМ (see [below for nested schema](#nestedatt--items--status))
 
 <a id="nestedatt--items--cpu"></a>
@@ -227,6 +232,10 @@ Read-Only:
 - `resource` (String) Ссылка на ресурс
 - `usage_type` (String) Тип связи. Помимо стандартных "own" и "use" могут быть добавлены специализированные типы для конкретных сервисов
 
+
+
+<a id="nestedatt--items--network"></a>
+### Nested Schema for `items.network`
 
 
 <a id="nestedatt--items--status"></a>

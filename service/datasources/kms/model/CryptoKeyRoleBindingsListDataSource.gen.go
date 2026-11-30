@@ -11,6 +11,7 @@ type CryptoKeyRoleBindingsListDataSourceModel struct {
 	ProjectParam types.String   `tfsdk:"project"`
 	KeyParam     types.String   `tfsdk:"key"`
 	FilterParam  types.String   `tfsdk:"filter"`
+	OrderByParam types.String   `tfsdk:"order_by"`
 	Timeouts     timeouts.Value `tfsdk:"timeouts"`
 	CryptoKeyRoleBindingList
 }

@@ -172,6 +172,7 @@ variable "kafka_name" {
 - `region` (String) Регион, которому принадлежит кластер
 - `schema_registry` (Attributes) Настройка Schema Registry для кластера (see [below for nested schema](#nestedatt--schema_registry))
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
+- `topics_management_policy` (String) Политика управления топиками кластера: "MANAGED_ONLY" — управляются только топики, созданные в консоли или через MWS API/CLI; "MIXED" — пользователи с ролью "CLUSTER_ADMIN" могут создавать и управлять неуправляемыми топиками через kafka admin api
 
 ### Read-Only
 

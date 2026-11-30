@@ -37,6 +37,7 @@ data "mws_compute_vm_type" "vm_type" {
 - `local_disks` (Attributes) Спецификация локальных дисков, которые доступны для ВМ указанного типа (see [below for nested schema](#nestedatt--local_disks))
 - `memory` (Attributes) Спецификация RAM, которая доступна для ВМ указанного типа (see [below for nested schema](#nestedatt--memory))
 - `metadata` (Attributes) Метаданные типа ВМ (see [below for nested schema](#nestedatt--metadata))
+- `network` (Attributes) Спецификация сети, которая доступна для ВМ указанного типа (see [below for nested schema](#nestedatt--network))
 - `status` (Attributes) Статус типа ВМ (see [below for nested schema](#nestedatt--status))
 
 <a id="nestedatt--timeouts"></a>
@@ -216,6 +217,10 @@ Read-Only:
 - `resource` (String) Ссылка на ресурс
 - `usage_type` (String) Тип связи. Помимо стандартных "own" и "use" могут быть добавлены специализированные типы для конкретных сервисов
 
+
+
+<a id="nestedatt--network"></a>
+### Nested Schema for `network`
 
 
 <a id="nestedatt--status"></a>

@@ -24,3 +24,10 @@ func TestStorageDiskStatusAPIResponseToTFModel(t *testing.T) {
 	_, diags := conv.StorageDiskStatusAPIResponseToTFModel(context.Background(), &apiModel)
 	require.False(t, diags.HasError())
 }
+
+func TestStorageDiskStatusEncryptionAPIResponseToTFModel(t *testing.T) {
+	t.Parallel()
+	apiModel := model.StorageDiskStatusEncryptionResponse{}
+	_, diags := conv.StorageDiskStatusEncryptionAPIResponseToTFModel(context.Background(), &apiModel)
+	require.False(t, diags.HasError())
+}
