@@ -21,6 +21,7 @@ import (
 	dsmetastore "go.mws.cloud/terraform-provider-mws/service/datasources/metastore"
 	dsmk8s "go.mws.cloud/terraform-provider-mws/service/datasources/mk8s"
 	dsmkafka "go.mws.cloud/terraform-provider-mws/service/datasources/mkafka"
+	dsmmysql "go.mws.cloud/terraform-provider-mws/service/datasources/mmysql"
 	dsmpostgres "go.mws.cloud/terraform-provider-mws/service/datasources/mpostgres"
 	dsnlb "go.mws.cloud/terraform-provider-mws/service/datasources/nlb"
 	dsqueue "go.mws.cloud/terraform-provider-mws/service/datasources/queue"
@@ -37,6 +38,7 @@ import (
 	rsmetastore "go.mws.cloud/terraform-provider-mws/service/resources/metastore"
 	rsmk8s "go.mws.cloud/terraform-provider-mws/service/resources/mk8s"
 	rsmkafka "go.mws.cloud/terraform-provider-mws/service/resources/mkafka"
+	rsmmysql "go.mws.cloud/terraform-provider-mws/service/resources/mmysql"
 	rsmpostgres "go.mws.cloud/terraform-provider-mws/service/resources/mpostgres"
 	rsnlb "go.mws.cloud/terraform-provider-mws/service/resources/nlb"
 	rsqueue "go.mws.cloud/terraform-provider-mws/service/resources/queue"
@@ -80,6 +82,11 @@ func resources() []func() resource.Resource {
 		rsmkafka.NewClusterUserResource,
 		rsmkafka.NewTopicResource,
 		rsmkafka.NewConnectorResource,
+		rsmmysql.NewClusterResource,
+		rsmmysql.NewUserResource,
+		rsmmysql.NewRoleBindingResource,
+		rsmmysql.NewDatabaseResource,
+		rsmmysql.NewBackupResource,
 		rsmpostgres.NewClusterResource,
 		rsmpostgres.NewClusterUserResource,
 		rsmpostgres.NewClusterDatabaseResource,
@@ -137,6 +144,11 @@ func dataSources() []func() datasource.DataSource {
 		dsmkafka.NewClusterUserDataSource,
 		dsmkafka.NewTopicDataSource,
 		dsmkafka.NewConnectorDataSource,
+		dsmmysql.NewClusterDataSource,
+		dsmmysql.NewUserDataSource,
+		dsmmysql.NewRoleBindingDataSource,
+		dsmmysql.NewDatabaseDataSource,
+		dsmmysql.NewBackupDataSource,
 		dsmpostgres.NewClusterDataSource,
 		dsmpostgres.NewClusterUserDataSource,
 		dsmpostgres.NewClusterDatabaseDataSource,

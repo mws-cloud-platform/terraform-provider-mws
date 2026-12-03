@@ -39,5 +39,23 @@ func ServiceEndpointTargetSpecAPIOptionalResponseToTFModel(ctx context.Context, 
 		t.ObjectStorage = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.CloudEndpointCommonSpec).GetSchema().Attributes))
 	}
 
+	if val, ok := am.ContainerRegistry.Get(); ok {
+		containerRegistryTmp, d := CloudEndpointCommonSpecAPIOptionalResponseToTFModel(ctx, &val)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		containerRegistryTfObject, d := types.ObjectValueFrom(ctx,
+			tfconv.GetAttributesTypes(new(tfmodel.CloudEndpointCommonSpec).GetSchema().Attributes),
+			*containerRegistryTmp)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.ContainerRegistry = containerRegistryTfObject
+	} else {
+		t.ContainerRegistry = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.CloudEndpointCommonSpec).GetSchema().Attributes))
+	}
+
 	return &t, diags
 }

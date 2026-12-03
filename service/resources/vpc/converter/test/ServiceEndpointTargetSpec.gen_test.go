@@ -40,9 +40,14 @@ func TestUpdateServiceEndpointTargetSpecRequestConverters(t *testing.T) {
 	var nullPlanTfModel tfmodel.ServiceEndpointTargetSpec
 	var stateTfModel tfmodel.ServiceEndpointTargetSpec
 	stateTfModel.ObjectStorage = tfconv.MustKnownObjectValue(tfconv.GetAttributesTypes(new(tfmodel.CloudEndpointCommonSpec).GetSchema().Attributes))
+	stateTfModel.ContainerRegistry = tfconv.MustKnownObjectValue(tfconv.GetAttributesTypes(new(tfmodel.CloudEndpointCommonSpec).GetSchema().Attributes))
 
 	expectedUpdateModel := &model.UpdateServiceEndpointTargetSpecRequest{
 		ObjectStorage: optional.OptionalNil[model.UpdateCloudEndpointCommonSpecRequest]{
+			Set:  true,
+			Null: true,
+		},
+		ContainerRegistry: optional.OptionalNil[model.UpdateCloudEndpointCommonSpecRequest]{
 			Set:  true,
 			Null: true,
 		},

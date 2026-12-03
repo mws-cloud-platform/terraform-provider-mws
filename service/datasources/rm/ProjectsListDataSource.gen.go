@@ -51,8 +51,7 @@ func (m *ProjectsListDataSource) Schema(ctx context.Context, req datasource.Sche
 		Optional: true,
 	}
 	resp.Schema.Attributes["only_available_projects"] = schema.BoolAttribute{
-		MarkdownDescription: `Если true — возвращаются только проекты с пермиссией rm.project.get у subject (per-project фильтр через access-service :availableResources). Если false или не указан — требуется rm.project.list на организации.`,
-		Optional:            true,
+		Optional: true,
 	}
 	resp.Schema.Attributes["order_by"] = schema.StringAttribute{
 		MarkdownDescription: `Строка сортировки.

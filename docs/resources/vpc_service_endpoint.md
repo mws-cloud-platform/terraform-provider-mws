@@ -182,7 +182,12 @@ Read-Only:
 
 Optional:
 
+- `container_registry` (Attributes) Спецификация доступа к хранилищу образов (see [below for nested schema](#nestedatt--target--container_registry))
 - `object_storage` (Attributes) Спецификация доступа к объектному хранилищу (see [below for nested schema](#nestedatt--target--object_storage))
+
+<a id="nestedatt--target--container_registry"></a>
+### Nested Schema for `target.container_registry`
+
 
 <a id="nestedatt--target--object_storage"></a>
 ### Nested Schema for `target.object_storage`

@@ -8,7 +8,8 @@ import (
 )
 
 type ServiceEndpointTargetSpec struct {
-	ObjectStorage types.Object `tfsdk:"object_storage"`
+	ObjectStorage     types.Object `tfsdk:"object_storage"`
+	ContainerRegistry types.Object `tfsdk:"container_registry"`
 }
 
 func (s *ServiceEndpointTargetSpec) GetSchema() schema.Schema {
@@ -18,6 +19,11 @@ func (s *ServiceEndpointTargetSpec) GetSchema() schema.Schema {
 			"object_storage": schema.SingleNestedAttribute{
 				Attributes:          new(CloudEndpointCommonSpec).GetSchema().Attributes,
 				MarkdownDescription: `Спецификация доступа к объектному хранилищу`,
+				Optional:            true,
+			},
+			"container_registry": schema.SingleNestedAttribute{
+				Attributes:          new(CloudEndpointCommonSpec).GetSchema().Attributes,
+				MarkdownDescription: `Спецификация доступа к хранилищу образов`,
 				Optional:            true,
 			},
 		},

@@ -40,6 +40,24 @@ func ServiceEndpointTargetSpecAPIOptionalResponseToTFModel(ctx context.Context, 
 		t.ObjectStorage = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.CloudEndpointCommonSpec).GetSchema().Attributes))
 	}
 
+	if val, ok := am.ContainerRegistry.Get(); ok {
+		containerRegistryTmp, d := CloudEndpointCommonSpecAPIOptionalResponseToTFModel(ctx, &val)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		containerRegistryTfObject, d := types.ObjectValueFrom(ctx,
+			tfconv.GetAttributesTypes(new(tfmodel.CloudEndpointCommonSpec).GetSchema().Attributes),
+			*containerRegistryTmp)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		t.ContainerRegistry = containerRegistryTfObject
+	} else {
+		t.ContainerRegistry = types.ObjectNull(tfconv.GetAttributesTypes(new(tfmodel.CloudEndpointCommonSpec).GetSchema().Attributes))
+	}
+
 	return &t, diags
 }
 
@@ -65,6 +83,22 @@ func ServiceEndpointTargetSpecTFToAPIRequestModel(ctx context.Context, plan *tfm
 			return nil, diags
 		}
 		am.ObjectStorage = objectStorageTmp
+	}
+
+	if !plan.ContainerRegistry.IsNull() && !plan.ContainerRegistry.IsUnknown() {
+		containerRegistryPlan := tfmodel.CloudEndpointCommonSpec{}
+		containerRegistryPlanDiag := plan.ContainerRegistry.As(ctx, &containerRegistryPlan, basetypes.ObjectAsOptions{})
+		diags = append(diags, containerRegistryPlanDiag...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		containerRegistryTmp, containerRegistryDiag := CloudEndpointCommonSpecTFToAPIRequestModel(ctx, &containerRegistryPlan)
+		diags = append(diags, containerRegistryDiag...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		am.ContainerRegistry = containerRegistryTmp
 	}
 
 	return &am, diags
@@ -107,6 +141,35 @@ func ServiceEndpointTargetSpecTFToAPIUpdateRequestModel(ctx context.Context, pla
 			am.ObjectStorage.SetTo(*objectStorageTmp)
 		} else if plan.ObjectStorage.IsNull() {
 			am.ObjectStorage.SetToNull()
+		}
+	}
+
+	if !plan.ContainerRegistry.Equal(state.ContainerRegistry) {
+		if !plan.ContainerRegistry.IsNull() && !plan.ContainerRegistry.IsUnknown() {
+			containerRegistryPlan := tfmodel.CloudEndpointCommonSpec{}
+			containerRegistryPlanDiag := plan.ContainerRegistry.As(ctx, &containerRegistryPlan, basetypes.ObjectAsOptions{})
+			diags = append(diags, containerRegistryPlanDiag...)
+			if diags.HasError() {
+				return nil, diags
+			}
+
+			containerRegistryState := tfmodel.CloudEndpointCommonSpec{}
+			if !state.ContainerRegistry.IsNull() && !state.ContainerRegistry.IsUnknown() {
+				containerRegistryStateDiag := state.ContainerRegistry.As(ctx, &containerRegistryState, basetypes.ObjectAsOptions{})
+				diags = append(diags, containerRegistryStateDiag...)
+				if diags.HasError() {
+					return nil, diags
+				}
+			}
+
+			containerRegistryTmp, containerRegistryDiag := CloudEndpointCommonSpecTFToAPIUpdateRequestModel(ctx, &containerRegistryPlan, &containerRegistryState)
+			diags = append(diags, containerRegistryDiag...)
+			if diags.HasError() {
+				return nil, diags
+			}
+			am.ContainerRegistry.SetTo(*containerRegistryTmp)
+		} else if plan.ContainerRegistry.IsNull() {
+			am.ContainerRegistry.SetToNull()
 		}
 	}
 

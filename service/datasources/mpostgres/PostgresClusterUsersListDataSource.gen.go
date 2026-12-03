@@ -58,7 +58,7 @@ func (m *PostgresClusterUsersListDataSource) Schema(ctx context.Context, req dat
 		MarkdownDescription: `Строка фильтра.
 Для фильтрации используется ограниченная реализация AIP-160 (https://google.aip.dev/160).
 Она включает в себя операции =, !=, OR, AND и (), фильтрацию свойств вложенных объектов и wildcard-поиск подстрок.
-Доступные ключи: metadata.id.user, metadata.displayName.`,
+Доступные ключи: metadata.id.user, metadata.displayName, spec.role.`,
 		Optional: true,
 	}
 	resp.Schema.Attributes["order_by"] = schema.StringAttribute{
