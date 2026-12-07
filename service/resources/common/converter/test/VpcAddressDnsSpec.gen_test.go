@@ -6,10 +6,13 @@ import (
 	"context"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/stretchr/testify/require"
 	"go.mws.cloud/go-sdk/pkg/apimodels/units/duration"
 
+	"go.mws.cloud/go-sdk/pkg/optional"
 	commonmodel "go.mws.cloud/go-sdk/service/common/model"
+	"go.mws.cloud/go-sdk/service/resources/references/dns"
 	commonconv "go.mws.cloud/terraform-provider-mws/service/resources/common/converter"
 	tfcommon "go.mws.cloud/terraform-provider-mws/service/resources/common/model"
 )
@@ -82,8 +85,14 @@ func TestUpdateVpcAddressDnsSpecConverters(t *testing.T) {
 
 	var nullPlanTfModel tfcommon.VpcAddressDnsSpec
 	var stateTfModel tfcommon.VpcAddressDnsSpec
+	stateTfModel.PrivateDnsZone = types.StringValue("")
 
-	expectedUpdateModel := &commonmodel.UpdateVpcAddressDnsSpec{}
+	expectedUpdateModel := &commonmodel.UpdateVpcAddressDnsSpec{
+		PrivateDnsZone: optional.OptionalNil[dns.PrivateDnsZoneRef]{
+			Set:  true,
+			Null: true,
+		},
+	}
 
 	result, diags := commonconv.VpcAddressDnsSpecTFToAPIUpdateModel(context.Background(), &nullPlanTfModel, &stateTfModel)
 	require.False(t, diags.HasError())
@@ -96,8 +105,14 @@ func TestUpdateVpcAddressDnsSpecRequestConverters(t *testing.T) {
 
 	var nullPlanTfModel tfcommon.VpcAddressDnsSpec
 	var stateTfModel tfcommon.VpcAddressDnsSpec
+	stateTfModel.PrivateDnsZone = types.StringValue("")
 
-	expectedUpdateModel := &commonmodel.UpdateVpcAddressDnsSpecRequest{}
+	expectedUpdateModel := &commonmodel.UpdateVpcAddressDnsSpecRequest{
+		PrivateDnsZone: optional.OptionalNil[dns.PrivateDnsZoneRef]{
+			Set:  true,
+			Null: true,
+		},
+	}
 
 	result, diags := commonconv.VpcAddressDnsSpecTFToAPIUpdateRequestModel(context.Background(), &nullPlanTfModel, &stateTfModel)
 	require.False(t, diags.HasError())

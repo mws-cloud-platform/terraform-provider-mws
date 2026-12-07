@@ -362,6 +362,12 @@ func (m *ClusterResource) Update(ctx context.Context, req resource.UpdateRequest
 			return nil, resp.Diagnostics
 		}
 		if !specBootstrapAdminPasswordVersion.IsNull() && !specBootstrapAdminPasswordVersion.IsUnknown() {
+			if !planApiRequest.Spec.IsSet() {
+				planApiRequest.Spec.SetTo(planApiRequest.Spec.Value)
+			}
+			if !planApiRequest.Spec.Value.BootstrapAdmin.IsSet() {
+				planApiRequest.Spec.Value.BootstrapAdmin.SetTo(planApiRequest.Spec.Value.BootstrapAdmin.Value)
+			}
 			planApiRequest.Spec.Value.BootstrapAdmin.Value.Password = configRequest.Spec.Value.BootstrapAdmin.Value.Password
 		}
 

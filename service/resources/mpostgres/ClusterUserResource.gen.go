@@ -378,6 +378,9 @@ func (m *ClusterUserResource) Update(ctx context.Context, req resource.UpdateReq
 			return nil, resp.Diagnostics
 		}
 		if !specPasswordVersion.IsNull() && !specPasswordVersion.IsUnknown() {
+			if !planApiRequest.Spec.IsSet() {
+				planApiRequest.Spec.SetTo(planApiRequest.Spec.Value)
+			}
 			planApiRequest.Spec.Value.Password = configRequest.Spec.Value.Password
 		}
 

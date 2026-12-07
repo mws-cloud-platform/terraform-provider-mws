@@ -8,9 +8,10 @@ import (
 )
 
 type VpcAddressDnsSpec struct {
-	Name types.String `tfsdk:"name"`
-	Ttl  types.String `tfsdk:"ttl"`
-	Ptr  types.Bool   `tfsdk:"ptr"`
+	Name           types.String `tfsdk:"name"`
+	Ttl            types.String `tfsdk:"ttl"`
+	Ptr            types.Bool   `tfsdk:"ptr"`
+	PrivateDnsZone types.String `tfsdk:"private_dns_zone"`
 }
 
 func (s *VpcAddressDnsSpec) GetSchema() schema.Schema {
@@ -22,7 +23,7 @@ func (s *VpcAddressDnsSpec) GetSchema() schema.Schema {
 				Computed:            true,
 			},
 			"ttl": schema.StringAttribute{
-				MarkdownDescription: `Продолжительность хранения DNS записи в кеше
+				MarkdownDescription: `Продолжительность хранения DNS-записи в кеше
 
 Период времени. Поддерживаются следующие форматы:
   - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни ("D"), часы ("H"), минуты ("M"), секунды ("S"). Только секунды могут быть дробными
@@ -36,6 +37,10 @@ func (s *VpcAddressDnsSpec) GetSchema() schema.Schema {
 			},
 			"ptr": schema.BoolAttribute{
 				MarkdownDescription: `Создать обратную DNS-запись`,
+				Computed:            true,
+			},
+			"private_dns_zone": schema.StringAttribute{
+				MarkdownDescription: `Приватная DNS-зона, в которой находится запись`,
 				Computed:            true,
 			},
 		},

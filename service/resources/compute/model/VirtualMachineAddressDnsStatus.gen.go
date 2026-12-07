@@ -8,9 +8,10 @@ import (
 )
 
 type VirtualMachineAddressDnsStatus struct {
-	Name types.String `tfsdk:"name"`
-	Ttl  types.String `tfsdk:"ttl"`
-	Ptr  types.Bool   `tfsdk:"ptr"`
+	Name           types.String `tfsdk:"name"`
+	Ttl            types.String `tfsdk:"ttl"`
+	Ptr            types.Bool   `tfsdk:"ptr"`
+	PrivateDnsZone types.String `tfsdk:"private_dns_zone"`
 }
 
 func (s *VirtualMachineAddressDnsStatus) GetSchema() schema.Schema {
@@ -36,6 +37,10 @@ func (s *VirtualMachineAddressDnsStatus) GetSchema() schema.Schema {
 			},
 			"ptr": schema.BoolAttribute{
 				MarkdownDescription: `Создать обратную DNS-запись`,
+				Computed:            true,
+			},
+			"private_dns_zone": schema.StringAttribute{
+				MarkdownDescription: `Приватная DNS-зона, в которой находится DNS-запись`,
 				Computed:            true,
 			},
 		},

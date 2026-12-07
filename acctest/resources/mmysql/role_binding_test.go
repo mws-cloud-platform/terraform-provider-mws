@@ -19,8 +19,6 @@ import (
 var (
 	//go:embed testdata/role_binding.tf
 	roleBindingTF string
-	//go:embed testdata/role_binding_updated.tf
-	roleBindingUpdatedTF string
 	//go:embed testdata/datasource/role_binding.tf
 	roleBindingDataSourceTF string
 )
@@ -130,12 +128,6 @@ func (s *RoleBindingSuite) TestRoleBinding() {
 	s.Require().NoError(err)
 
 	tc.ResourceConfig = fmt.Sprintf(roleBindingTF,
-		s.clusterName,
-		roleBinding,
-		s.user.GetMetadata().GetId().ID(),
-		s.database.GetMetadata().GetId().ID(),
-	)
-	tc.UpdatedResourceConfig = fmt.Sprintf(roleBindingUpdatedTF,
 		s.clusterName,
 		roleBinding,
 		s.user.GetMetadata().GetId().ID(),

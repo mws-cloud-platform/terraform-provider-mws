@@ -4,13 +4,17 @@ package model
 
 import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	localstringplanmodifier "go.mws.cloud/terraform-provider-mws/internal/planmodifier/stringplanmodifier"
 )
 
 type AddressDnsSpec struct {
-	Name types.String `tfsdk:"name"`
-	Ttl  types.String `tfsdk:"ttl"`
-	Ptr  types.Bool   `tfsdk:"ptr"`
+	Name           types.String `tfsdk:"name"`
+	Ttl            types.String `tfsdk:"ttl"`
+	Ptr            types.Bool   `tfsdk:"ptr"`
+	PrivateDnsZone types.String `tfsdk:"private_dns_zone"`
 }
 
 func (s *AddressDnsSpec) GetSchema() schema.Schema {
@@ -37,6 +41,13 @@ func (s *AddressDnsSpec) GetSchema() schema.Schema {
 			"ptr": schema.BoolAttribute{
 				MarkdownDescription: `Создать обратную DNS-запись`,
 				Required:            true,
+			},
+			"private_dns_zone": schema.StringAttribute{
+				MarkdownDescription: `Приватная DNS-зона, в которой будет создана DNS-запись. Зона должна принадлежать проекту и сети IP-адреса`,
+				Optional:            true,
+				PlanModifiers: []planmodifier.String{
+					localstringplanmodifier.RequiresReplaceIfRemoved(),
+				},
 			},
 		},
 	}

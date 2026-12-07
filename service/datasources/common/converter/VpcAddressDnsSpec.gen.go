@@ -27,6 +27,12 @@ func VpcAddressDnsSpecAPIToTFModel(ctx context.Context, am *commonmodel.VpcAddre
 
 	t.Ptr = types.BoolValue(am.Ptr)
 
+	if am.PrivateDnsZone != nil {
+		t.PrivateDnsZone = types.StringPointerValue(new(am.PrivateDnsZone.Path()))
+	} else {
+		t.PrivateDnsZone = types.StringNull()
+	}
+
 	return &t, diags
 }
 
@@ -44,6 +50,12 @@ func VpcAddressDnsSpecAPIResponseToTFModel(ctx context.Context, am *commonmodel.
 
 	t.Ptr = types.BoolValue(am.Ptr)
 
+	if am.PrivateDnsZone != nil {
+		t.PrivateDnsZone = types.StringPointerValue(new(am.PrivateDnsZone.Path()))
+	} else {
+		t.PrivateDnsZone = types.StringNull()
+	}
+
 	return &t, diags
 }
 
@@ -60,6 +72,12 @@ func VpcAddressDnsSpecAPIOptionalResponseToTFModel(ctx context.Context, am *comm
 	t.Ttl = types.StringValue(ptr.Value(am.Ttl.RawValue()))
 
 	t.Ptr = types.BoolValue(am.Ptr)
+
+	if val, ok := am.PrivateDnsZone.Get(); ok {
+		t.PrivateDnsZone = types.StringPointerValue(new(val.Path()))
+	} else {
+		t.PrivateDnsZone = types.StringNull()
+	}
 
 	return &t, diags
 }

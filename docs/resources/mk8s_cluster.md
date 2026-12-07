@@ -72,7 +72,7 @@ resource "mws_mk8s_cluster" "example" {
         hour = 3
       }
     }
-    version = "v1.35.6-mws.13" // or actual
+    version = "v1.35.9-mws.6" // or actual
   }
 }
 

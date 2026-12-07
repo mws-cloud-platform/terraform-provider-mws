@@ -50,5 +50,32 @@ func AddressStatusAPIResponseToTFModel(ctx context.Context, am *model.AddressSta
 		t.IpAddress = types.StringNull()
 	}
 
+	if am.Dns != nil {
+		dns := make([]tfmodel.AddressDnsStatus, 0, len(am.Dns))
+
+		for _, entity := range am.Dns {
+			tmp, d := AddressDnsStatusAPIResponseToTFModel(ctx, &entity)
+			diags = append(diags, d...)
+			if diags.HasError() {
+				return nil, diags
+			}
+			dns = append(dns, *tmp)
+		}
+
+		dnsList, d := types.ListValueFrom(ctx, types.ObjectType{
+			AttrTypes: tfconv.GetAttributesTypes(new(tfmodel.AddressDnsStatus).GetSchema().Attributes),
+		}, dns)
+		diags = append(diags, d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		t.Dns = dnsList
+	} else {
+		t.Dns = types.ListNull(types.ObjectType{
+			AttrTypes: tfconv.GetAttributesTypes(new(tfmodel.AddressDnsStatus).GetSchema().Attributes),
+		})
+	}
+
 	return &t, diags
 }

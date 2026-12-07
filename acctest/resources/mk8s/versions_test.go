@@ -37,7 +37,7 @@ func (s *VersionsSuite) TestVersionsDataSource() {
 				},
 			},
 			Check: func(state *terraform.State) error {
-				return resource.TestCheckResourceAttrSet("data.mws_mk8s_versions.all", "items.0.metadata.id")(state)
+				return resource.TestCheckResourceAttrSet("data.mws_mk8s_versions.stable", "items.0.name")(state)
 			},
 		},
 	}

@@ -8,9 +8,10 @@ import (
 )
 
 type AddressDnsSpec struct {
-	Name types.String `tfsdk:"name"`
-	Ttl  types.String `tfsdk:"ttl"`
-	Ptr  types.Bool   `tfsdk:"ptr"`
+	Name           types.String `tfsdk:"name"`
+	Ttl            types.String `tfsdk:"ttl"`
+	Ptr            types.Bool   `tfsdk:"ptr"`
+	PrivateDnsZone types.String `tfsdk:"private_dns_zone"`
 }
 
 func (s *AddressDnsSpec) GetSchema() schema.Schema {
@@ -36,6 +37,10 @@ func (s *AddressDnsSpec) GetSchema() schema.Schema {
 			},
 			"ptr": schema.BoolAttribute{
 				MarkdownDescription: `Создать обратную DNS-запись`,
+				Computed:            true,
+			},
+			"private_dns_zone": schema.StringAttribute{
+				MarkdownDescription: `Приватная DNS-зона, в которой будет создана DNS-запись. Зона должна принадлежать проекту и сети IP-адреса`,
 				Computed:            true,
 			},
 		},

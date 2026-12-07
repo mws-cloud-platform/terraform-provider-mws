@@ -37,7 +37,7 @@ func (s *ReleaseChannelsSuite) TestReleaseChannelsDataSource() {
 				},
 			},
 			Check: func(state *terraform.State) error {
-				return resource.TestCheckResourceAttrSet("data.mws_mk8s_release_channels.all", "items.0.metadata.id")(state)
+				return resource.TestCheckResourceAttrSet("data.mws_mk8s_release_channels.all", "items.0.name")(state)
 			},
 		},
 	}

@@ -362,6 +362,9 @@ func (m *CertificateResource) Update(ctx context.Context, req resource.UpdateReq
 			return nil, resp.Diagnostics
 		}
 		if !specSelfManagedVersion.IsNull() && !specSelfManagedVersion.IsUnknown() {
+			if !planApiRequest.Spec.IsSet() {
+				planApiRequest.Spec.SetTo(planApiRequest.Spec.Value)
+			}
 			planApiRequest.Spec.Value.SelfManaged = configRequest.Spec.Value.SelfManaged
 		}
 

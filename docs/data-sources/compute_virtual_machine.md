@@ -158,6 +158,7 @@ IPv4- или IPv6-адрес
 Read-Only:
 
 - `name` (String) DNS-имя виртуальной машины в MWS Cloud Platform
+- `private_dns_zone` (String) Приватная DNS-зона, в которой будет создана DNS-запись. Зона должна принадлежать проекту и сети IP-адреса
 - `ptr` (Boolean) Создать обратную DNS-запись
 - `ttl` (String) Продолжительность хранения DNS записи в кеше
 
@@ -299,6 +300,7 @@ IPv4- или IPv6-адрес
 Read-Only:
 
 - `name` (String) DNS-имя виртуальной машины в MWS Cloud Platform
+- `private_dns_zone` (String) Приватная DNS-зона, в которой находится DNS-запись
 - `ptr` (Boolean) Создать обратную DNS-запись
 - `ttl` (String) Продолжительность хранения DNS записи в кеше
 
@@ -357,6 +359,7 @@ Read-Only:
 Read-Only:
 
 - `name` (String) DNS-имя виртуальной машины в MWS Cloud Platform
+- `private_dns_zone` (String) Приватная DNS-зона, в которой находится DNS-запись
 - `ptr` (Boolean) Создать обратную DNS-запись
 - `ttl` (String) Продолжительность хранения DNS записи в кеше
 

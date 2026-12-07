@@ -13,6 +13,7 @@ type AddressStatus struct {
 	tfcommon.ResourceStatus
 	Region    types.String `tfsdk:"region"`
 	IpAddress types.String `tfsdk:"ip_address"`
+	Dns       types.List   `tfsdk:"dns"`
 }
 
 func (s *AddressStatus) GetSchema() schema.Schema {
@@ -33,6 +34,13 @@ func (s *AddressStatus) GetSchema() schema.Schema {
 
 IPv4- или IPv6-адрес`,
 				Computed: true,
+			},
+			"dns": schema.ListNestedAttribute{
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: new(AddressDnsStatus).GetSchema().Attributes,
+				},
+				MarkdownDescription: `Список статусов DNS внутренних IP-адресов`,
+				Computed:            true,
 			},
 		},
 	}

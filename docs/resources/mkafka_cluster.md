@@ -85,8 +85,16 @@ resource "mws_mkafka_cluster" "example" {
       }
       allocation = [
         {
+          zone  = "ru-central1-a"
+          count = 1
+        },
+        {
           zone  = "ru-central1-b"
-          count = 3
+          count = 1
+        },
+        {
+          zone  = "ru-central1-c"
+          count = 1
         }
       ]
     }
@@ -99,8 +107,16 @@ resource "mws_mkafka_cluster" "example" {
       }
       allocation = [
         {
+          zone  = "ru-central1-a"
+          count = 1
+        },
+        {
           zone  = "ru-central1-b"
-          count = 3
+          count = 1
+        },
+        {
+          zone  = "ru-central1-c"
+          count = 1
         }
       ]
     }

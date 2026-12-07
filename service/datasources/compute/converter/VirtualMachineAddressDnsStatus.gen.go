@@ -27,5 +27,11 @@ func VirtualMachineAddressDnsStatusAPIResponseToTFModel(ctx context.Context, am 
 
 	t.Ptr = types.BoolValue(am.Ptr)
 
+	if am.PrivateDnsZone != nil {
+		t.PrivateDnsZone = types.StringPointerValue(new(am.PrivateDnsZone.ID()))
+	} else {
+		t.PrivateDnsZone = types.StringNull()
+	}
+
 	return &t, diags
 }

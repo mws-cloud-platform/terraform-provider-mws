@@ -11,6 +11,7 @@ import (
 	"go.mws.cloud/util-toolset/pkg/utils/ptr"
 
 	"go.mws.cloud/go-sdk/service/compute/model"
+	"go.mws.cloud/go-sdk/service/resources/references/dns"
 	tfmodel "go.mws.cloud/terraform-provider-mws/service/resources/compute/model"
 )
 
@@ -27,6 +28,12 @@ func AddressDnsSpecAPIOptionalResponseToTFModel(ctx context.Context, am *model.A
 	t.Ttl = types.StringValue(ptr.Value(am.Ttl.RawValue()))
 
 	t.Ptr = types.BoolValue(am.Ptr)
+
+	if val, ok := am.PrivateDnsZone.Get(); ok {
+		t.PrivateDnsZone = types.StringPointerValue(new(val.Path()))
+	} else {
+		t.PrivateDnsZone = types.StringNull()
+	}
 
 	return &t, diags
 }
@@ -54,6 +61,15 @@ func AddressDnsSpecTFToAPIRequestModel(ctx context.Context, plan *tfmodel.Addres
 
 	if !plan.Ptr.IsNull() && !plan.Ptr.IsUnknown() {
 		am.Ptr = plan.Ptr.ValueBool()
+	}
+
+	if !plan.PrivateDnsZone.IsNull() && !plan.PrivateDnsZone.IsUnknown() {
+		privateDnsZoneRef, err := dns.ParsePrivateDnsZoneRef(ctx, plan.PrivateDnsZone.ValueString())
+		if err != nil {
+			diags.AddError("reference parsing", err.Error())
+			return nil, diags
+		}
+		am.PrivateDnsZone = &privateDnsZoneRef
 	}
 
 	return &am, diags
@@ -90,6 +106,17 @@ func AddressDnsSpecTFToAPIUpdateRequestModel(ctx context.Context, plan, state *t
 	if !plan.Ptr.Equal(state.Ptr) {
 		if !plan.Ptr.IsNull() && !plan.Ptr.IsUnknown() {
 			am.Ptr.SetTo(plan.Ptr.ValueBool())
+		}
+	}
+
+	if !plan.PrivateDnsZone.Equal(state.PrivateDnsZone) {
+		if !plan.PrivateDnsZone.IsNull() && !plan.PrivateDnsZone.IsUnknown() {
+			privateDnsZoneRef, err := dns.ParsePrivateDnsZoneRef(ctx, plan.PrivateDnsZone.ValueString())
+			if err != nil {
+				diags.AddError("reference parsing", err.Error())
+				return nil, diags
+			}
+			am.PrivateDnsZone.SetTo(privateDnsZoneRef)
 		}
 	}
 

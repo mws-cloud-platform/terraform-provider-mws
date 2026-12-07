@@ -82,7 +82,7 @@ variable "cluster_name" {
 
 variable "user_name" {
   type        = string
-  default     = "my-mysql-cluster-user"
+  default     = "my-mysql-user"
   description = "MySQL user name"
 }
 

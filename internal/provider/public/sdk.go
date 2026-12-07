@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/http"
 
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	mwssdk "go.mws.cloud/go-sdk/mws"
@@ -60,7 +59,7 @@ func LoadSDKFromConfig(ctx context.Context, config *base.Config, env env.Env, ve
 }
 
 func onComputeVMWithSA(ctx context.Context, env env.Env) bool {
-	serviceAccountRef, err := imds.GetVMServiceAccount(ctx, http.DefaultClient, env)
+	serviceAccountRef, err := imds.NewClient(imds.WithEnv(env)).GetVMServiceAccount(ctx)
 	if err == nil && serviceAccountRef != "" {
 		tflog.Info(ctx, "compute VM with SA detected", map[string]any{"sa": serviceAccountRef})
 		return true

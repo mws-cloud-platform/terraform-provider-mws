@@ -11,6 +11,7 @@ import (
 	"go.mws.cloud/util-toolset/pkg/utils/ptr"
 
 	commonmodel "go.mws.cloud/go-sdk/service/common/model"
+	"go.mws.cloud/go-sdk/service/resources/references/dns"
 	tfcommon "go.mws.cloud/terraform-provider-mws/service/resources/common/model"
 )
 
@@ -27,6 +28,12 @@ func VpcAddressDnsSpecAPIToTFModel(ctx context.Context, am *commonmodel.VpcAddre
 	t.Ttl = types.StringValue(ptr.Value(am.Ttl.RawValue()))
 
 	t.Ptr = types.BoolValue(am.Ptr)
+
+	if am.PrivateDnsZone != nil {
+		t.PrivateDnsZone = types.StringPointerValue(new(am.PrivateDnsZone.Path()))
+	} else {
+		t.PrivateDnsZone = types.StringNull()
+	}
 
 	return &t, diags
 }
@@ -45,6 +52,12 @@ func VpcAddressDnsSpecAPIResponseToTFModel(ctx context.Context, am *commonmodel.
 
 	t.Ptr = types.BoolValue(am.Ptr)
 
+	if am.PrivateDnsZone != nil {
+		t.PrivateDnsZone = types.StringPointerValue(new(am.PrivateDnsZone.Path()))
+	} else {
+		t.PrivateDnsZone = types.StringNull()
+	}
+
 	return &t, diags
 }
 
@@ -61,6 +74,12 @@ func VpcAddressDnsSpecAPIOptionalResponseToTFModel(ctx context.Context, am *comm
 	t.Ttl = types.StringValue(ptr.Value(am.Ttl.RawValue()))
 
 	t.Ptr = types.BoolValue(am.Ptr)
+
+	if val, ok := am.PrivateDnsZone.Get(); ok {
+		t.PrivateDnsZone = types.StringPointerValue(new(val.Path()))
+	} else {
+		t.PrivateDnsZone = types.StringNull()
+	}
 
 	return &t, diags
 }
@@ -90,6 +109,15 @@ func VpcAddressDnsSpecTFToAPIModel(ctx context.Context, plan *tfcommon.VpcAddres
 		am.Ptr = plan.Ptr.ValueBool()
 	}
 
+	if !plan.PrivateDnsZone.IsNull() && !plan.PrivateDnsZone.IsUnknown() {
+		privateDnsZoneRef, err := dns.ParsePrivateDnsZoneRef(ctx, plan.PrivateDnsZone.ValueString())
+		if err != nil {
+			diags.AddError("reference parsing", err.Error())
+			return nil, diags
+		}
+		am.PrivateDnsZone = &privateDnsZoneRef
+	}
+
 	return &am, diags
 }
 
@@ -116,6 +144,15 @@ func VpcAddressDnsSpecTFToAPIRequestModel(ctx context.Context, plan *tfcommon.Vp
 
 	if !plan.Ptr.IsNull() && !plan.Ptr.IsUnknown() {
 		am.Ptr = plan.Ptr.ValueBool()
+	}
+
+	if !plan.PrivateDnsZone.IsNull() && !plan.PrivateDnsZone.IsUnknown() {
+		privateDnsZoneRef, err := dns.ParsePrivateDnsZoneRef(ctx, plan.PrivateDnsZone.ValueString())
+		if err != nil {
+			diags.AddError("reference parsing", err.Error())
+			return nil, diags
+		}
+		am.PrivateDnsZone = &privateDnsZoneRef
 	}
 
 	return &am, diags
@@ -155,6 +192,19 @@ func VpcAddressDnsSpecTFToAPIUpdateModel(ctx context.Context, plan, state *tfcom
 		}
 	}
 
+	if !plan.PrivateDnsZone.Equal(state.PrivateDnsZone) {
+		if !plan.PrivateDnsZone.IsNull() && !plan.PrivateDnsZone.IsUnknown() {
+			privateDnsZoneRef, err := dns.ParsePrivateDnsZoneRef(ctx, plan.PrivateDnsZone.ValueString())
+			if err != nil {
+				diags.AddError("reference parsing", err.Error())
+				return nil, diags
+			}
+			am.PrivateDnsZone.SetTo(privateDnsZoneRef)
+		} else if plan.PrivateDnsZone.IsNull() {
+			am.PrivateDnsZone.SetToNull()
+		}
+	}
+
 	return &am, diags
 }
 
@@ -189,6 +239,19 @@ func VpcAddressDnsSpecTFToAPIUpdateRequestModel(ctx context.Context, plan, state
 	if !plan.Ptr.Equal(state.Ptr) {
 		if !plan.Ptr.IsNull() && !plan.Ptr.IsUnknown() {
 			am.Ptr.SetTo(plan.Ptr.ValueBool())
+		}
+	}
+
+	if !plan.PrivateDnsZone.Equal(state.PrivateDnsZone) {
+		if !plan.PrivateDnsZone.IsNull() && !plan.PrivateDnsZone.IsUnknown() {
+			privateDnsZoneRef, err := dns.ParsePrivateDnsZoneRef(ctx, plan.PrivateDnsZone.ValueString())
+			if err != nil {
+				diags.AddError("reference parsing", err.Error())
+				return nil, diags
+			}
+			am.PrivateDnsZone.SetTo(privateDnsZoneRef)
+		} else if plan.PrivateDnsZone.IsNull() {
+			am.PrivateDnsZone.SetToNull()
 		}
 	}
 

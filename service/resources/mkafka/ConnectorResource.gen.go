@@ -378,6 +378,15 @@ func (m *ConnectorResource) Update(ctx context.Context, req resource.UpdateReque
 			return nil, resp.Diagnostics
 		}
 		if !specS3SinkConnectorS3PropertiesSecretAccessKeyVersion.IsNull() && !specS3SinkConnectorS3PropertiesSecretAccessKeyVersion.IsUnknown() {
+			if !planApiRequest.Spec.IsSet() {
+				planApiRequest.Spec.SetTo(planApiRequest.Spec.Value)
+			}
+			if !planApiRequest.Spec.Value.S3SinkConnector.IsSet() {
+				planApiRequest.Spec.Value.S3SinkConnector.SetTo(planApiRequest.Spec.Value.S3SinkConnector.Value)
+			}
+			if !planApiRequest.Spec.Value.S3SinkConnector.Value.S3Properties.IsSet() {
+				planApiRequest.Spec.Value.S3SinkConnector.Value.S3Properties.SetTo(planApiRequest.Spec.Value.S3SinkConnector.Value.S3Properties.Value)
+			}
 			planApiRequest.Spec.Value.S3SinkConnector.Value.S3Properties.Value.SecretAccessKey = configRequest.Spec.Value.S3SinkConnector.Value.S3Properties.Value.SecretAccessKey
 		}
 

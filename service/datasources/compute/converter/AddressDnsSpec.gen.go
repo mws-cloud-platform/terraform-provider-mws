@@ -27,5 +27,11 @@ func AddressDnsSpecAPIOptionalResponseToTFModel(ctx context.Context, am *model.A
 
 	t.Ptr = types.BoolValue(am.Ptr)
 
+	if val, ok := am.PrivateDnsZone.Get(); ok {
+		t.PrivateDnsZone = types.StringPointerValue(new(val.Path()))
+	} else {
+		t.PrivateDnsZone = types.StringNull()
+	}
+
 	return &t, diags
 }
